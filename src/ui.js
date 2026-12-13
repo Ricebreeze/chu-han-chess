@@ -2499,7 +2499,7 @@
         ctx.fillStyle = 'rgba(178,152,255,' + (lum * 0.62).toFixed(2) + ')';
         ctx.shadowColor = 'rgba(186,150,255,.85)';
         ctx.shadowBlur = 6 + (br * 0.5 + 0.5) * 8;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .075 * scl, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .058 * scl, 0, 7); ctx.fill();
         ctx.shadowBlur = 0;
       } else if (G.st.b[m.to]) {
         const own = G.st.b[m.to].c === G.st.turn;
@@ -2508,19 +2508,19 @@
         ctx.lineWidth = 2.2 + (br * 0.5 + 0.5) * 0.9;
         ctx.shadowColor = own ? 'rgba(168,140,250,.9)' : 'rgba(255,120,100,.9)';
         ctx.shadowBlur = 8 + (br * 0.5 + 0.5) * 10;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47 * scl, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .445 * scl, 0, 7); ctx.stroke();
         ctx.strokeStyle = col + (lum * 0.34).toFixed(2) + ')';
         ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47 * scl, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .445 * scl, 0, 7); ctx.stroke();
         ctx.shadowBlur = 0;
       } else {
         ctx.fillStyle = 'rgba(255,242,208,' + lum.toFixed(2) + ')';
         ctx.shadowColor = 'rgba(255,220,150,.85)';
         ctx.shadowBlur = 6 + (br * 0.5 + 0.5) * 9;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .105 * scl, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .072 * scl, 0, 7); ctx.fill();
         ctx.strokeStyle = 'rgba(255,226,160,' + (lum * 0.5).toFixed(2) + ')';
         ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .19 * scl, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .145 * scl, 0, 7); ctx.stroke();
         ctx.shadowBlur = 0;
       }
       ctx.restore();
@@ -3059,10 +3059,10 @@
           ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .46 * scl, 0, 7); ctx.stroke();
         } else {
           ctx.fillStyle = 'rgba(255,244,214,' + pulse.toFixed(2) + ')';
-          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .13 * scl, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .09 * scl, 0, 7); ctx.fill();
           ctx.strokeStyle = 'rgba(255,226,160,' + (pulse * .55).toFixed(2) + ')';
           ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .235 * scl, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .175 * scl, 0, 7); ctx.stroke();
         }
         ctx.restore();
       }

@@ -1510,7 +1510,7 @@ html { scrollbar-gutter: stable; }
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.2</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.3</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1684,7 +1684,7 @@ html { scrollbar-gutter: stable; }
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.2</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.3</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -9158,7 +9158,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
         ctx.fillStyle = 'rgba(178,152,255,' + (lum * 0.62).toFixed(2) + ')';
         ctx.shadowColor = 'rgba(186,150,255,.85)';
         ctx.shadowBlur = 6 + (br * 0.5 + 0.5) * 8;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .075 * scl, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .058 * scl, 0, 7); ctx.fill();
         ctx.shadowBlur = 0;
       } else if (G.st.b[m.to]) {
         const own = G.st.b[m.to].c === G.st.turn;
@@ -9167,19 +9167,19 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
         ctx.lineWidth = 2.2 + (br * 0.5 + 0.5) * 0.9;
         ctx.shadowColor = own ? 'rgba(168,140,250,.9)' : 'rgba(255,120,100,.9)';
         ctx.shadowBlur = 8 + (br * 0.5 + 0.5) * 10;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47 * scl, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .445 * scl, 0, 7); ctx.stroke();
         ctx.strokeStyle = col + (lum * 0.34).toFixed(2) + ')';
         ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47 * scl, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .445 * scl, 0, 7); ctx.stroke();
         ctx.shadowBlur = 0;
       } else {
         ctx.fillStyle = 'rgba(255,242,208,' + lum.toFixed(2) + ')';
         ctx.shadowColor = 'rgba(255,220,150,.85)';
         ctx.shadowBlur = 6 + (br * 0.5 + 0.5) * 9;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .105 * scl, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .072 * scl, 0, 7); ctx.fill();
         ctx.strokeStyle = 'rgba(255,226,160,' + (lum * 0.5).toFixed(2) + ')';
         ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .19 * scl, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .145 * scl, 0, 7); ctx.stroke();
         ctx.shadowBlur = 0;
       }
       ctx.restore();
@@ -9718,10 +9718,10 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
           ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .46 * scl, 0, 7); ctx.stroke();
         } else {
           ctx.fillStyle = 'rgba(255,244,214,' + pulse.toFixed(2) + ')';
-          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .13 * scl, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .09 * scl, 0, 7); ctx.fill();
           ctx.strokeStyle = 'rgba(255,226,160,' + (pulse * .55).toFixed(2) + ')';
           ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .235 * scl, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .175 * scl, 0, 7); ctx.stroke();
         }
         ctx.restore();
       }
