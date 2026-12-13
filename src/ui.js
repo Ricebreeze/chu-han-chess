@@ -2487,13 +2487,13 @@
       ctx.restore();
     }
 
-    // 可落点（缓慢呼吸：一胀一缩、一明一暗）
-    G.hints.forEach((m, hi) => {
+    // 可落点（缓慢呼吸：约 2.6 秒一轮，全部落点同一节拍）
+    const hb = hintBreath();
+    G.hints.forEach((m) => {
       const p = posOf(m.to);
-      const ph = now / 820;                            // 全局同相位，所有落点一起胀缩
-      const br = Math.sin(ph);                         // -1 → 1
-      const scl = 1 + br * 0.16;                       // 0.84 ~ 1.16 倍
-      const lum = 0.55 + (br * 0.5 + 0.5) * 0.42;      // 0.55 ~ 0.97 亮度
+      const br = hb.s;                                 // -1 → 1
+      const scl = hb.scl;                              // 0.92 ~ 1.08 倍
+      const lum = hb.lum;                              // 0.60 ~ 0.92 亮度
       ctx.save();
       if (m.kind === 'spawn') {
         ctx.fillStyle = 'rgba(178,152,255,' + (lum * 0.62).toFixed(2) + ')';
@@ -2646,6 +2646,13 @@
         ctx.globalAlpha = 1;
       }
     }
+  }
+
+  // 落点呼吸：全场共用一个慢节拍（约 2.6 秒一轮），保证所有点完全同步
+  function hintBreath() {
+    const ph = (performance.now() / 1700) * Math.PI * 2;   // 约 1.7 秒一轮
+    const s = Math.sin(ph);
+    return { s, scl: 1 + s * 0.045, lum: 0.70 + (s * 0.5 + 0.5) * 0.24 };
   }
 
   function draw() {
@@ -3036,12 +3043,13 @@
 
     // 可落点：棋子半透明后重新提亮一遍，保证一眼看清
     if (G.hints && G.hints.length) {
-      const pulse = .72 + Math.sin(t * 3) * .18;
+      const hb = hintBreath();
+      const pulse = hb.lum;
       for (const m of G.hints) {
         if (m.to == null) continue;
         const p = posOf(m.to);
         const cap = G.st.b[m.to];
-        const scl = 1 + Math.sin(t * 2.2) * .14;
+        const scl = hb.scl;
         ctx.save();
         ctx.shadowColor = cap ? 'rgba(255,140,120,.9)' : 'rgba(255,226,160,.9)';
         ctx.shadowBlur = 12;
