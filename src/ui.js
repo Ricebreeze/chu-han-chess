@@ -2490,7 +2490,7 @@
     // 可落点（缓慢呼吸：一胀一缩、一明一暗）
     G.hints.forEach((m, hi) => {
       const p = posOf(m.to);
-      const ph = now / 820 + hi * 0.6;                 // 错开相位，疏密不齐更灵动
+      const ph = now / 820;                            // 全局同相位，所有落点一起胀缩
       const br = Math.sin(ph);                         // -1 → 1
       const scl = 1 + br * 0.16;                       // 0.84 ~ 1.16 倍
       const lum = 0.55 + (br * 0.5 + 0.5) * 0.42;      // 0.55 ~ 0.97 亮度
@@ -3041,7 +3041,7 @@
         if (m.to == null) continue;
         const p = posOf(m.to);
         const cap = G.st.b[m.to];
-        const scl = 1 + Math.sin(t * 2.2 + (m.to % 9) * .35) * .14;
+        const scl = 1 + Math.sin(t * 2.2) * .14;
         ctx.save();
         ctx.shadowColor = cap ? 'rgba(255,140,120,.9)' : 'rgba(255,226,160,.9)';
         ctx.shadowBlur = 12;

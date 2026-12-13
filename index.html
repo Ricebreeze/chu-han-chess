@@ -1510,7 +1510,7 @@ html { scrollbar-gutter: stable; }
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.0</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.1</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1684,7 +1684,7 @@ html { scrollbar-gutter: stable; }
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.0</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.1</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -9149,7 +9149,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
     // 可落点（缓慢呼吸：一胀一缩、一明一暗）
     G.hints.forEach((m, hi) => {
       const p = posOf(m.to);
-      const ph = now / 820 + hi * 0.6;                 // 错开相位，疏密不齐更灵动
+      const ph = now / 820;                            // 全局同相位，所有落点一起胀缩
       const br = Math.sin(ph);                         // -1 → 1
       const scl = 1 + br * 0.16;                       // 0.84 ~ 1.16 倍
       const lum = 0.55 + (br * 0.5 + 0.5) * 0.42;      // 0.55 ~ 0.97 亮度
@@ -9700,7 +9700,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
         if (m.to == null) continue;
         const p = posOf(m.to);
         const cap = G.st.b[m.to];
-        const scl = 1 + Math.sin(t * 2.2 + (m.to % 9) * .35) * .14;
+        const scl = 1 + Math.sin(t * 2.2) * .14;
         ctx.save();
         ctx.shadowColor = cap ? 'rgba(255,140,120,.9)' : 'rgba(255,226,160,.9)';
         ctx.shadowBlur = 12;
