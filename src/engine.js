@@ -2078,7 +2078,7 @@ var Engine = (function () {
         gt = tt; break;
       }
       if (!gt) {                                           // 册中无子：就地点兵
-        const trys = [mover.t, 'P'];
+        const trys = ['P'];   // 册中无子时只点兵（剧情脚本：多多益善以卒补军）
         for (const tt of trys) {
           const c3 = MAXCNT[gs][tt];
           if (c3 == null) continue;

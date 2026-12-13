@@ -3416,7 +3416,7 @@
 
     // 技能
     if (has('flying')) return { name: '白脸将', sub: '照面直取', tone: 'black' };
-    if (has('copy')) return { name: skNameOf('copy', color) || '韩信点兵', sub: '亡子归位 · 多多益善', tone: 'red' };
+    if (has('copy')) return { name: skNameOf('copy', color) || '韩信点兵', sub: (G.mode === 'stage' ? '召亡归队 · 册空补卒' : '亡子归位 · 多多益善'), tone: 'red' };
     if (has('mass')) return { name: skNameOf('mass', color) || '破釜沉舟', sub: facOf(color) + '卒齐进', tone: 'black' };
     if (has('spawn')) return { name: skNameOf('spawn', color) || '乌江渡', sub: facOf(color) + ' · 底线落一卒', tone: 'black' };
     if (has('teleport')) return { name: '霸王举鼎', sub: '九宫之内，任意腾挪', tone: 'black' };
@@ -4787,9 +4787,14 @@
     const crossed = bk >= 0 && ((bk / 9) | 0) <= 4;
     const pcount = G.st ? E.count(G.st, 'b', 'P') : 0;
     const charged = !!(G.st && G.st.charge);
+    const stgCopy = !!stg;
     const hanSkills = [
-      { ic: '士', b: '国士无双', s: adv ? '帅前独士，韩信在阵' : '士已阵亡 · 谋断' },
-      { ic: '兵', b: '韩信点兵', s: adv ? (deadRed ? '可复生亡子 ' + deadRed + ' 枚' : '吃子可复生同类亡子') : '国士已亡，无法复生' }
+      { ic: '士', b: stgCopy ? '多多益善' : '国士无双',
+        s: stgCopy ? (adv ? '帅前独士 · 吃子即点兵' : '士已阵亡 · 点兵仍继')
+                   : (adv ? '帅前独士，韩信在阵' : '士已阵亡 · 谋断') },
+      { ic: '兵', b: '韩信点兵',
+        s: stgCopy ? (deadRed ? '召回亡子 · 册空补兵（存 ' + deadRed + '）' : '吃子即补一兵')
+                   : (adv ? (deadRed ? '可复生亡子 ' + deadRed + ' 枚' : '吃子可复生同类亡子') : '国士已亡，无法复生') }
     ];
     const chuSkills = [
       { ic: '楚', b: '破釜沉舟', s: '一步之内，诸卒齐进一格' },
@@ -4810,10 +4815,10 @@
         ((stg.allow && stg.allow[side]) || []).forEach(k => {
           const d = SKILL_DEF[k]; if (!d) return;
           let sub = d.pas || d.t || '';
-          if (k === 'guoshi') sub = adv ? '帅前独士，吃子可复生同类亡子' : '国士已亡 · 谋断';
+          if (k === 'guoshi') sub = adv ? '帅前独士 · 吃子即点兵' : '士已阵亡 · 点兵仍继';
           if (k === 'hancy') sub = stg.sim === false ? '本关推演关闭' : '推演：查看推荐走法';
           if (k === 'bashou') sub = '每三回合，红帅暴露则锁一回合';
-          items.push({ ic: d.ic, b: d.n, s: sub });
+          items.push({ ic: d.ic, b: (k === 'guoshi' ? '多多益善' : d.n), s: sub });
         });
       } else if (fac === '汉') hanSkills.forEach(x => items.push(Object.assign({}, x)));
       else if (fac === '楚') chuSkills.forEach(x => items.push(Object.assign({}, x)));
@@ -4836,7 +4841,10 @@
     const s = G.stage;
     if (!s || !s.allow) return null;
     const al = s.allow[color] || [];
-    if (kind === 'copy') return al.indexOf('guoshi') >= 0 ? '国士无双' : null;
+    if (kind === 'copy') {
+      if (al.indexOf('guoshi') < 0) return null;
+      return (G.mode === 'stage') ? '多多益善' : '国士无双';
+    }
     if (kind === 'mass') return al.indexOf('chongfeng') >= 0 ? '楚兵冲锋' : null;
     if (kind === 'own') return al.indexOf('zichi') >= 0 ? '自吃开路' : null;
     if (kind === 'spawn') {
