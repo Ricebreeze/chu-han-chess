@@ -1029,7 +1029,7 @@
       if (!mv) { toast('此令当前不可用'); return; }
       skArmNow(k, 'mode');
       G.quick = 'mass'; G.sel = -1; G.jixFrom = null; G.hints = [];
-      mv.steps.forEach(st2 => G.hints.push({ from: st2.from, to: st2.to, kind: 'mass' }));
+      mv.steps.forEach(st2 => G.hints.push({ from: st2.from, to: st2.to, kind: 'mass', cap: !!st2.cap }));
       toast('点任一高亮卒位发动 · 再点同一按钮取消');
       draw(); return;
     }
@@ -1050,7 +1050,7 @@
         G.hints = [];
         ms.forEach(m => { for (let x = 0; x < 9; x++) G.hints.push({ from: m.to * 9 + x, to: m.to * 9 + x, kind: k }); });
       } else {
-        G.hints = ms.filter(m => m.from >= 0 || k === 'raid').map(m => ({ from: Math.max(0, m.from), to: m.to, kind: k }));
+        G.hints = ms.filter(m => m.from >= 0 || k === 'raid').map(m => ({ from: Math.max(0, m.from), to: m.to, kind: k, cap: !!m.cap }));
       }
       toast(k === 'raid' ? '点棋盘任意处劫粮 · 再点按钮取消'
         : k === 'swap' ? '先点一枚己子，再点另一枚互换 · 再点按钮取消'
@@ -2660,14 +2660,18 @@
 
   // 落点呼吸：全场共用一个慢节拍（约 2.6 秒一轮），保证所有点完全同步
   // 落点光色：cap 红 / good 绿（正面不吃子）/ bad 蓝（有害不吃子）/ self 紫（自吃）
+  // 提示色语义（全局唯一口径）：
+  //   cap 红 = 该格会发生吃子；good 绿 = 非吃的正面效果；bad 蓝 = 非吃的削弱/压制效果；
+  //   self 紫 = 点自身（再驰一步、互换等），仅作选取标记。
   function hintTone(m, own) {
-    if (own) return 'self';
-    if (m.cap) return 'cap';
     const k = m.kind;
+    if (m.cap) return 'cap';                        // 只要吃子，一律红光，技能色不得覆盖
+    if (k === 'vlock' || k === 'raid' || k === 'bull' || k === 'flood' ||
+        k === 'zhuhou' || k === 'storm' || k === 'assassin') return 'bad';
     if (k === 'ally' || k === 'vshield' || k === 'jixin' || k === 'teleport' ||
-        k === 'flying' || k === 'yunti' || k === 'spawn' || k === 'feixin' || k === 'mass') return 'good';
-    if (k === 'vlock' || k === 'assassin' || k === 'raid' || k === 'bull' ||
-        k === 'flood' || k === 'zhuhou' || k === 'storm') return 'bad';
+        k === 'flying' || k === 'yunti' || k === 'spawn' || k === 'feixin' ||
+        k === 'mass' || k === 'push' || k === 'push2' || k === 'swap') return 'good';
+    if (own) return 'self';
     return 'cap';
   }
 
@@ -5241,7 +5245,7 @@
     if (!mv) return;
     skArmNow('mass', 'mode');
     G.quick = 'mass'; G.sel = -1; G.hints = [];
-    mv.steps.forEach(st2 => G.hints.push({ from: st2.from, to: st2.to, kind: 'mass' }));
+    mv.steps.forEach(st2 => G.hints.push({ from: st2.from, to: st2.to, kind: 'mass', cap: !!st2.cap }));
     syncSkillbar(); draw();
     toast('点任一高亮卒位发动 · 再点此按钮取消');
   });
