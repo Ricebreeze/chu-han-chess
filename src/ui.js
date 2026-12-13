@@ -3549,6 +3549,10 @@
         floatText(to.x, to.y - CELL * .3, '复生', 'rgba(255,232,170,1)', 1.2, dl + 230);
         setTimeout(() => Sfx.skill(), dl + 230);
       }
+      if (e.type === 'gsdry') {
+        const p = posOf(e.at);
+        floatText(p.x, p.y - CELL * .35, '点兵 · 无亡子', 'rgba(230,205,150,.85)', .95, dl + 200);
+      }
       if (e.type === 'spawn') {
         const p = posOf(e.at);
         const spc = facColor(e.c || color);

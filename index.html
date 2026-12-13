@@ -1510,7 +1510,7 @@ html { scrollbar-gutter: stable; }
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.10</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.11</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1683,7 +1683,7 @@ html { scrollbar-gutter: stable; }
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.10</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.11</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -1940,7 +1940,8 @@ html { scrollbar-gutter: stable; }
       <ul>
         <li>走子、吃子、将军、应将、困毙、照面（白脸将）皆依中国象棋常例；以下只列<b>常棋没有</b>的东西。</li>
         <li><b class="red-b">汉之韩信只此一枚</b>：汉方的士永远只有一枚（韩信），固定立在帅正前方一路；其余势力的士照常成对居九宫。</li>
-        <li><b class="red-b">国士无双（汉·被动）</b>：韩信在阵时，汉方除士、帅以外的任何子吃子后，若己方曾有同类型棋子阵亡，则该亡子复生于吃子者吃子前的位置。上限为常例满编（车马炮相各 2、兵 5），士不复生。</li>
+        <li><b class="red-b">国士无双（汉·被动）</b>：韩信在阵时，汉方除士、帅以外的任何子吃子后，己方一枚阵亡之子复生于吃子者吃子前的位置。上限为常例满编（车马炮相各 2、兵 5），士不复生。</li>
+        <li><b class="red-b">剧情里的「多多益善」</b>：剧本中「国士无双」是关卡授予的国策，比普通局更宽——吃子时优先召回同类型亡子；若无同类，则改召阵亡册中价值最高的一员；阵亡册尚且全空，则就地点出同类一员（兵满编则点兵）。只有满编或该手被禁用时才点不出兵。</li>
         <li><b class="blk-b">霸王走法（楚·被动）</b>：项羽在九宫内只走直线，出宫后可斜走一格；斜走后本回合歇一手。项羽绝不能像普通将那样在九宫格里随意斜挪。</li>
         <li><b class="blk-b">自吃开路（楚·被动）</b>：项羽可吃掉自己的一枚子来腾位突进。</li>
         <li>所有技能按钮都<b>点第二下取消</b>（与「推演」一致），不会因为误点而白白耗掉一次军令。</li>
@@ -4366,18 +4367,41 @@ var Engine = (function () {
     if (!advisorAlive(st, gs) && !stageGs) return;
     // 先判定这一手到底能不能点兵：没有同类阵亡者、或该类已满编，压根不会发动，
     // 此时不得消耗敌方的「诸侯缓兵」埋伏（否则等于白送一次化解）
-    if (st.dead[gs][mover.t] <= 0) return;                // 无同类阵亡者
-    const capT = MAXCNT[gs][mover.t];
+    // 点数对象：普通局只收同类亡子；剧情里「国士无双」另开多多益善——
+    // 无同类则取阵亡册中价值最高者；册中全空则就地点出同类一员（仍在满编之内）
+    let gt = mover.t, conjure = false;
+    if ((st.dead[gs][gt] || 0) <= 0) {
+      if (!stageGs) return;                                // 普通局：无同类阵亡者，点兵不发
+      gt = null;
+      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
+        if ((st.dead[gs][tt] || 0) <= 0) continue;
+        const c2 = MAXCNT[gs][tt];
+        if (c2 == null) continue;
+        if (count(st, gs, tt) + 1 > c2) continue;
+        gt = tt; break;
+      }
+      if (!gt) {                                           // 册中无子：就地点兵
+        const trys = [mover.t, 'P'];
+        for (const tt of trys) {
+          const c3 = MAXCNT[gs][tt];
+          if (c3 == null) continue;
+          if (count(st, gs, tt) + 1 > c3) continue;
+          gt = tt; conjure = true; break;
+        }
+        if (!gt) { ev.push({ type: 'gsdry', at: moverFrom }); return; }
+      }
+    }
+    const capT = MAXCNT[gs][gt];
     if (capT == null) return;                              // 非常规兵种（游骑等）不参与点兵
-    if (count(st, gs, mover.t) + 1 > capT) return;          // 该类已满编（如双炮俱在）
+    if (count(st, gs, gt) + 1 > capT) return;               // 该类已满编（如双炮俱在）
     if (st.v && st.v.on && st.v.banCopy >= st.ply) return; // 结盟代价：一回合不点兵
     if (st.noReinforce && st.noReinforce.c === gs && st.ply < st.noReinforce.until) return;  // 李左车之计
     if (vCancel(st, gs, ev, 'copy')) return;              // 诸侯缓兵：化解
 
-    st.dead[gs][mover.t]--;
-    const np = { t: mover.t, c: gs, id: st.uid++, reborn: true };
+    if (!conjure) st.dead[gs][gt]--;
+    const np = { t: gt, c: gs, id: st.uid++, reborn: true };
     st.b[moverFrom] = np;
-    ev.push({ type: 'copy', t: mover.t, at: moverFrom });
+    ev.push({ type: 'copy', t: gt, at: moverFrom, by: mover.t });
 
     // 萧规曹随：本回合点兵可再发一次
     if (evActive(st) && evActive(st).id === 'xiaogui' && !st.gsTwice) {
@@ -10246,6 +10270,10 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
         burst(to.x, to.y, 'rgba(255,230,160,1)', 26, 1.1, dl + 230);
         floatText(to.x, to.y - CELL * .3, '复生', 'rgba(255,232,170,1)', 1.2, dl + 230);
         setTimeout(() => Sfx.skill(), dl + 230);
+      }
+      if (e.type === 'gsdry') {
+        const p = posOf(e.at);
+        floatText(p.x, p.y - CELL * .35, '点兵 · 无亡子', 'rgba(230,205,150,.85)', .95, dl + 200);
       }
       if (e.type === 'spawn') {
         const p = posOf(e.at);

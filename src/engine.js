@@ -2064,18 +2064,41 @@ var Engine = (function () {
     if (!advisorAlive(st, gs) && !stageGs) return;
     // 先判定这一手到底能不能点兵：没有同类阵亡者、或该类已满编，压根不会发动，
     // 此时不得消耗敌方的「诸侯缓兵」埋伏（否则等于白送一次化解）
-    if (st.dead[gs][mover.t] <= 0) return;                // 无同类阵亡者
-    const capT = MAXCNT[gs][mover.t];
+    // 点数对象：普通局只收同类亡子；剧情里「国士无双」另开多多益善——
+    // 无同类则取阵亡册中价值最高者；册中全空则就地点出同类一员（仍在满编之内）
+    let gt = mover.t, conjure = false;
+    if ((st.dead[gs][gt] || 0) <= 0) {
+      if (!stageGs) return;                                // 普通局：无同类阵亡者，点兵不发
+      gt = null;
+      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
+        if ((st.dead[gs][tt] || 0) <= 0) continue;
+        const c2 = MAXCNT[gs][tt];
+        if (c2 == null) continue;
+        if (count(st, gs, tt) + 1 > c2) continue;
+        gt = tt; break;
+      }
+      if (!gt) {                                           // 册中无子：就地点兵
+        const trys = [mover.t, 'P'];
+        for (const tt of trys) {
+          const c3 = MAXCNT[gs][tt];
+          if (c3 == null) continue;
+          if (count(st, gs, tt) + 1 > c3) continue;
+          gt = tt; conjure = true; break;
+        }
+        if (!gt) { ev.push({ type: 'gsdry', at: moverFrom }); return; }
+      }
+    }
+    const capT = MAXCNT[gs][gt];
     if (capT == null) return;                              // 非常规兵种（游骑等）不参与点兵
-    if (count(st, gs, mover.t) + 1 > capT) return;          // 该类已满编（如双炮俱在）
+    if (count(st, gs, gt) + 1 > capT) return;               // 该类已满编（如双炮俱在）
     if (st.v && st.v.on && st.v.banCopy >= st.ply) return; // 结盟代价：一回合不点兵
     if (st.noReinforce && st.noReinforce.c === gs && st.ply < st.noReinforce.until) return;  // 李左车之计
     if (vCancel(st, gs, ev, 'copy')) return;              // 诸侯缓兵：化解
 
-    st.dead[gs][mover.t]--;
-    const np = { t: mover.t, c: gs, id: st.uid++, reborn: true };
+    if (!conjure) st.dead[gs][gt]--;
+    const np = { t: gt, c: gs, id: st.uid++, reborn: true };
     st.b[moverFrom] = np;
-    ev.push({ type: 'copy', t: mover.t, at: moverFrom });
+    ev.push({ type: 'copy', t: gt, at: moverFrom, by: mover.t });
 
     // 萧规曹随：本回合点兵可再发一次
     if (evActive(st) && evActive(st).id === 'xiaogui' && !st.gsTwice) {
