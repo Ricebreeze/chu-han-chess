@@ -2492,7 +2492,7 @@
     const capSq = {};
     for (const m of G.hints) if (m.cap) capSq[m.to] = 1;
     G.hints.forEach((m) => {
-      if (m.kind === 'ally' && capSq[m.to]) return;     // 能吃就别再亮结盟绿光
+      if (!m.cap && capSq[m.to]) return;                // 同一格能吃时，技能色不再盖住红光
       const p = posOf(m.to);
       const br = hb.s;                                 // -1 → 1
       const scl = hb.scl;                              // 0.92 ~ 1.08 倍
@@ -3067,8 +3067,11 @@
     if (G.hints && G.hints.length) {
       const hb = hintBreath();
       const pulse = hb.lum;
+      const capSq2 = {};
+      for (const m of G.hints) if (m.cap) capSq2[m.to] = 1;
       for (const m of G.hints) {
         if (m.to == null) continue;
+        if (!m.cap && capSq2[m.to]) continue;
         const p = posOf(m.to);
         const cap = G.st.b[m.to];
         const scl = hb.scl;
