@@ -2490,7 +2490,10 @@
     // 可落点（缓慢呼吸：约 2.6 秒一轮，全部落点同一节拍）
     const hb = hintBreath();
     const capSq = {};
-    for (const m of G.hints) if (m.cap) capSq[m.to] = 1;
+    for (const m of G.hints) {
+      const tq = G.st.b[m.to];
+      if (m.cap && !(tq && tq.c === G.st.turn)) capSq[m.to] = 1;
+    }
     G.hints.forEach((m) => {
       if (!m.cap && capSq[m.to]) return;                // 同一格能吃时，技能色不再盖住红光
       const p = posOf(m.to);
@@ -2665,7 +2668,8 @@
   //   self 紫 = 点自身（再驰一步、互换等），仅作选取标记。
   function hintTone(m, own) {
     const k = m.kind;
-    if (m.cap) return 'cap';                        // 只要吃子，一律红光，技能色不得覆盖
+    if (own && m.cap) return 'self';                // 吃的是己方子（如项羽自吃开路）→ 紫光，不能混成红光
+    if (m.cap) return 'cap';                        // 吃敌方子，一律红光，技能色不得覆盖
     if (k === 'vlock' || k === 'raid' || k === 'bull' || k === 'flood' ||
         k === 'zhuhou' || k === 'storm' || k === 'assassin') return 'bad';
     if (k === 'ally' || k === 'vshield' || k === 'jixin' || k === 'teleport' ||
@@ -3072,7 +3076,10 @@
       const hb = hintBreath();
       const pulse = hb.lum;
       const capSq2 = {};
-      for (const m of G.hints) if (m.cap) capSq2[m.to] = 1;
+      for (const m of G.hints) {
+        const tq2 = G.st.b[m.to];
+        if (m.cap && !(tq2 && tq2.c === G.st.turn)) capSq2[m.to] = 1;
+      }
       for (const m of G.hints) {
         if (m.to == null) continue;
         if (!m.cap && capSq2[m.to]) continue;
