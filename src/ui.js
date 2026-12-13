@@ -3121,7 +3121,11 @@
   function simReco() {
     if (!sim.on || G.st.turn !== 'r') { sim.reco = null; return; }
     let mv = null;
-    try { mv = AI.pickMove(G.st, { depth: 3, timeMs: 420, jitter: 0, vas: 0 }); } catch (e) { mv = null; }
+    try {
+      const deep = (G.st.ply || 0) % 2 === 0;          // 开局第一荐给足时间，之后随推演步数用中档
+      const opt = deep ? AI.LEVELS.think : { depth: 4, timeMs: 750, margin: 0, temp: 1, vas: 0, q: true, persona: false };
+      mv = AI.pickMove(G.st, opt);
+    } catch (e) { mv = null; }
     if (!mv || mv.from == null || mv.to == null || mv.from < 0) { sim.reco = null; return; }
     sim.reco = { from: mv.from, to: mv.to, note: E.notation(G.st, mv) };
   }
