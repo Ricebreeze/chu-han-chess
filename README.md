@@ -4,7 +4,7 @@
 
 打开 `index.html` 即可游玩，无需安装、无需联网（联机功能除外）。
 
-在线版：https://ricewind0874.github.io/chu-han-chess/
+在线版：https://ricebreeze.github.io/chu-han-chess/
 
 ## 玩法概要
 
