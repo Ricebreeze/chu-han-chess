@@ -2059,7 +2059,9 @@ var Engine = (function () {
     if (evn && evn.id === 'guling') return;                // 固陵挫汉：招贤失灵
     if (evn && evn.id === 'aocang') return;                // 敖仓取粮：皆不得用技
     if (mover.t === 'A' || mover.t === 'K') return;      // 士自身不触发
-    if (!advisorAlive(st, gs)) return;                    // 国士已亡，谋断
+    // 普通局：士亡则谋断；剧本里「国士无双」是关卡授予的国策，汉帅在则点兵不绝
+    const stageGs = !!(st.rules && typeof st.rules.guoshi === 'string' && st.rules.guoshi === gs);
+    if (!advisorAlive(st, gs) && !stageGs) return;
     // 先判定这一手到底能不能点兵：没有同类阵亡者、或该类已满编，压根不会发动，
     // 此时不得消耗敌方的「诸侯缓兵」埋伏（否则等于白送一次化解）
     if (st.dead[gs][mover.t] <= 0) return;                // 无同类阵亡者
