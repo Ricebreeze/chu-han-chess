@@ -2487,31 +2487,44 @@
       ctx.restore();
     }
 
-    // 可落点
-    for (const m of G.hints) {
+    // 可落点（缓慢呼吸：一胀一缩、一明一暗）
+    G.hints.forEach((m, hi) => {
       const p = posOf(m.to);
+      const ph = now / 820 + hi * 0.6;                 // 错开相位，疏密不齐更灵动
+      const br = Math.sin(ph);                         // -1 → 1
+      const scl = 1 + br * 0.16;                       // 0.84 ~ 1.16 倍
+      const lum = 0.55 + (br * 0.5 + 0.5) * 0.42;      // 0.55 ~ 0.97 亮度
       ctx.save();
       if (m.kind === 'spawn') {
-        ctx.fillStyle = 'rgba(178,152,255,.55)';
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .075, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(178,152,255,' + (lum * 0.62).toFixed(2) + ')';
+        ctx.shadowColor = 'rgba(186,150,255,.85)';
+        ctx.shadowBlur = 6 + (br * 0.5 + 0.5) * 8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .075 * scl, 0, 7); ctx.fill();
+        ctx.shadowBlur = 0;
       } else if (G.st.b[m.to]) {
         const own = G.st.b[m.to].c === G.st.turn;
-        const col = own ? 'rgba(168,140,250,.9)' : 'rgba(255,120,100,.9)';
-        const halo = own ? 'rgba(168,140,250,.3)' : 'rgba(255,120,100,.3)';
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47, 0, 7); ctx.stroke();
-        ctx.strokeStyle = halo;
+        const col = own ? 'rgba(168,140,250,' : 'rgba(255,120,100,';
+        ctx.strokeStyle = col + lum.toFixed(2) + ')';
+        ctx.lineWidth = 2.2 + (br * 0.5 + 0.5) * 0.9;
+        ctx.shadowColor = own ? 'rgba(168,140,250,.9)' : 'rgba(255,120,100,.9)';
+        ctx.shadowBlur = 8 + (br * 0.5 + 0.5) * 10;
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47 * scl, 0, 7); ctx.stroke();
+        ctx.strokeStyle = col + (lum * 0.34).toFixed(2) + ')';
         ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .47 * scl, 0, 7); ctx.stroke();
+        ctx.shadowBlur = 0;
       } else {
-        ctx.fillStyle = 'rgba(255,242,208,.62)';
-        ctx.shadowColor = 'rgba(255,220,150,.8)'; ctx.shadowBlur = 8;
-        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .105, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,242,208,' + lum.toFixed(2) + ')';
+        ctx.shadowColor = 'rgba(255,220,150,.85)';
+        ctx.shadowBlur = 6 + (br * 0.5 + 0.5) * 9;
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .105 * scl, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,226,160,' + (lum * 0.5).toFixed(2) + ')';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .19 * scl, 0, 7); ctx.stroke();
         ctx.shadowBlur = 0;
       }
       ctx.restore();
-    }
+    });
 
     // 被将军的一方
     if (!G.over && E.inCheck(G.st, G.st.turn)) {
@@ -3028,19 +3041,20 @@
         if (m.to == null) continue;
         const p = posOf(m.to);
         const cap = G.st.b[m.to];
+        const scl = 1 + Math.sin(t * 2.2 + (m.to % 9) * .35) * .14;
         ctx.save();
         ctx.shadowColor = cap ? 'rgba(255,140,120,.9)' : 'rgba(255,226,160,.9)';
         ctx.shadowBlur = 12;
         if (cap) {
           ctx.strokeStyle = 'rgba(255,138,116,' + pulse.toFixed(2) + ')';
           ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .46, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .46 * scl, 0, 7); ctx.stroke();
         } else {
           ctx.fillStyle = 'rgba(255,244,214,' + pulse.toFixed(2) + ')';
-          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .13, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .13 * scl, 0, 7); ctx.fill();
           ctx.strokeStyle = 'rgba(255,226,160,' + (pulse * .55).toFixed(2) + ')';
           ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .235, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .235 * scl, 0, 7); ctx.stroke();
         }
         ctx.restore();
       }
