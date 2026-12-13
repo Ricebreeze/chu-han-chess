@@ -2066,11 +2066,13 @@ var Engine = (function () {
     // 此时不得消耗敌方的「诸侯缓兵」埋伏（否则等于白送一次化解）
     // 点数对象：普通局只收同类亡子；剧情里「国士无双」另开多多益善——
     // 无同类则取阵亡册中价值最高者；册中全空则就地点出同类一员（仍在满编之内）
-    let gt = mover.t, conjure = false;
-    if ((st.dead[gs][gt] || 0) <= 0) {
+    const kjBan = !!(evn && evn.id === 'kengjiang');        // 坑降卒：此回合汉兵不入册，也不可被点出
+    let gt = (kjBan && mover.t === 'P') ? null : mover.t, conjure = false;
+    if (!gt || (st.dead[gs][gt] || 0) <= 0) {
       if (!stageGs) return;                                // 普通局：无同类阵亡者，点兵不发
       gt = null;
       for (const tt of ['R', 'N', 'C', 'B', 'P']) {
+        if (kjBan && tt === 'P') continue;
         if ((st.dead[gs][tt] || 0) <= 0) continue;
         const c2 = MAXCNT[gs][tt];
         if (c2 == null) continue;
@@ -2078,7 +2080,7 @@ var Engine = (function () {
         gt = tt; break;
       }
       if (!gt) {                                           // 册中无子：就地点兵
-        const trys = ['P'];   // 册中无子时只点兵（剧情脚本：多多益善以卒补军）
+        const trys = kjBan ? [] : ['P'];   // 册中无子时只点兵；坑降卒期间连兵也点不出
         for (const tt of trys) {
           const c3 = MAXCNT[gs][tt];
           if (c3 == null) continue;
@@ -2221,7 +2223,7 @@ var Engine = (function () {
       }
     }
     const evCap = evActive(st), evCapId = evCap ? evCap.id : '';
-    const noDead = (evCapId === 'kengjiang' && q.c === 'r' && q.t === 'P');   // 坑降卒：楚吃汉兵不入册
+    const noDead = (evCapId === 'kengjiang' && q.t === 'P' && q.c === (gsSide(st) || 'r'));   // 坑降卒：楚吃汉兵不入册
     if (!q.temp && q.u !== '刑徒' && !noDead) st.dead[q.c][q.t]++;   // 刑徒不入阵亡册
     if ((evCapId === 'tianheng' && evCap.side === q.c && mover && mover.c !== q.c && mover.t !== 'K') ||
         (evCapId === 'longju' && q.c === 'b' && mover && mover.c !== 'b' && mover.t !== 'K')) {
@@ -2295,7 +2297,9 @@ var Engine = (function () {
       const rowAt = (at / 9) | 0;
       // 注意：吃子时被杀之子已先被移出棋盘，若恰好是最后一名国士，这里须把它算回存活
       const advOK = advisorAlive(st, gsB) || q.t === 'A';
-      if (Math.abs(rowAt - base) <= 1 && st.rules && st.rules.backwater > 0 && advOK) {
+      const kjNow = evActive(st);
+      if (Math.abs(rowAt - base) <= 1 && st.rules && st.rules.backwater > 0 && advOK &&
+          !(kjNow && kjNow.id === 'kengjiang' && q.t === 'P')) {   // 坑降卒只管兵：被坑之卒不得复生，其余照旧
         const dir = base === 0 ? 1 : -1;                 // 往本方阵内退一格的方向
         const xAt = at % 9, cands = [];
         for (let d = 0; d <= 1; d++) {
