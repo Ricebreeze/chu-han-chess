@@ -2489,7 +2489,10 @@
 
     // 可落点（缓慢呼吸：约 2.6 秒一轮，全部落点同一节拍）
     const hb = hintBreath();
+    const capSq = {};
+    for (const m of G.hints) if (m.cap) capSq[m.to] = 1;
     G.hints.forEach((m) => {
+      if (m.kind === 'ally' && capSq[m.to]) return;     // 能吃就别再亮结盟绿光
       const p = posOf(m.to);
       const br = hb.s;                                 // -1 → 1
       const scl = hb.scl;                              // 0.92 ~ 1.08 倍
@@ -5192,7 +5195,7 @@
     const mine = p && (p.c === G.st.turn || (p.t === 'V' && G.st.v && G.st.v.owner === G.st.turn));
     if (mine) {
       G.sel = idx;
-      G.hints = G.legal.filter(m => m.from === idx && m.kind !== 'mass' && m.kind !== 'spawn');
+      G.hints = G.legal.filter(m => m.from === idx && m.kind !== 'mass' && m.kind !== 'spawn' && m.kind !== 'ally');
       Sfx.click();
     } else {
       G.sel = -1; G.hints = [];

@@ -1510,7 +1510,7 @@ html { scrollbar-gutter: stable; }
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.5</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.6</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1683,7 +1683,7 @@ html { scrollbar-gutter: stable; }
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.5</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.6</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -9147,7 +9147,10 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
 
     // 可落点（缓慢呼吸：约 2.6 秒一轮，全部落点同一节拍）
     const hb = hintBreath();
+    const capSq = {};
+    for (const m of G.hints) if (m.cap) capSq[m.to] = 1;
     G.hints.forEach((m) => {
+      if (m.kind === 'ally' && capSq[m.to]) return;     // 能吃就别再亮结盟绿光
       const p = posOf(m.to);
       const br = hb.s;                                 // -1 → 1
       const scl = hb.scl;                              // 0.92 ~ 1.08 倍
@@ -11850,7 +11853,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
     const mine = p && (p.c === G.st.turn || (p.t === 'V' && G.st.v && G.st.v.owner === G.st.turn));
     if (mine) {
       G.sel = idx;
-      G.hints = G.legal.filter(m => m.from === idx && m.kind !== 'mass' && m.kind !== 'spawn');
+      G.hints = G.legal.filter(m => m.from === idx && m.kind !== 'mass' && m.kind !== 'spawn' && m.kind !== 'ally');
       Sfx.click();
     } else {
       G.sel = -1; G.hints = [];
