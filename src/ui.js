@@ -2502,11 +2502,18 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .058 * scl, 0, 7); ctx.fill();
         ctx.shadowBlur = 0;
       } else if (G.st.b[m.to]) {
-        const own = G.st.b[m.to].c === G.st.turn;
-        const col = own ? 'rgba(168,140,250,' : 'rgba(255,120,100,';
+        const q2 = G.st.b[m.to];
+        const own = q2.c === G.st.turn;
+        // 光色：吃子=红，正面不吃=绿，有害不吃=蓝，自吃=紫
+        const tone = hintTone(m, own);
+        const rgb = tone === 'cap' ? '255,120,100'
+          : tone === 'good' ? '124,232,158'
+            : tone === 'bad' ? '118,186,255'
+              : '168,140,250';
+        const col = 'rgba(' + rgb + ',';
         ctx.strokeStyle = col + lum.toFixed(2) + ')';
         ctx.lineWidth = 2.2 + (br * 0.5 + 0.5) * 0.9;
-        ctx.shadowColor = own ? 'rgba(168,140,250,.9)' : 'rgba(255,120,100,.9)';
+        ctx.shadowColor = 'rgba(' + rgb + ',.9)';
         ctx.shadowBlur = 8 + (br * 0.5 + 0.5) * 10;
         ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .445 * scl, 0, 7); ctx.stroke();
         ctx.strokeStyle = col + (lum * 0.34).toFixed(2) + ')';
@@ -2649,6 +2656,18 @@
   }
 
   // 落点呼吸：全场共用一个慢节拍（约 2.6 秒一轮），保证所有点完全同步
+  // 落点光色：cap 红 / good 绿（正面不吃子）/ bad 蓝（有害不吃子）/ self 紫（自吃）
+  function hintTone(m, own) {
+    if (own) return 'self';
+    if (m.cap) return 'cap';
+    const k = m.kind;
+    if (k === 'ally' || k === 'vshield' || k === 'jixin' || k === 'teleport' ||
+        k === 'flying' || k === 'yunti' || k === 'spawn' || k === 'feixin' || k === 'mass') return 'good';
+    if (k === 'vlock' || k === 'assassin' || k === 'raid' || k === 'bull' ||
+        k === 'flood' || k === 'zhuhou' || k === 'storm') return 'bad';
+    return 'cap';
+  }
+
   function hintBreath() {
     const ph = (performance.now() / 1700) * Math.PI * 2;   // 约 1.7 秒一轮
     const s = Math.sin(ph);
@@ -3054,7 +3073,10 @@
         ctx.shadowColor = cap ? 'rgba(255,140,120,.9)' : 'rgba(255,226,160,.9)';
         ctx.shadowBlur = 12;
         if (cap) {
-          ctx.strokeStyle = 'rgba(255,138,116,' + pulse.toFixed(2) + ')';
+          const tn = hintTone(m, cap.c === G.st.turn);
+          const rgb2 = tn === 'good' ? '124,232,158' : tn === 'bad' ? '118,186,255'
+            : tn === 'self' ? '168,140,250' : '255,138,116';
+          ctx.strokeStyle = 'rgba(' + rgb2 + ',' + pulse.toFixed(2) + ')';
           ctx.lineWidth = 2.6;
           ctx.beginPath(); ctx.arc(p.x, p.y, CELL * .46 * scl, 0, 7); ctx.stroke();
         } else {
@@ -5138,9 +5160,15 @@
     }
 
     if (G.sel >= 0) {
-      const mv = G.legal.find(m => m.from === G.sel && m.to === idx && m.kind === 'ally')
-        || G.legal.find(m => m.from === G.sel && m.to === idx);
+      // 约盟只由「约盟」令发起；平时点棋子吃诸侯就是翦除藩邦，不再误结盟
+      const mv = G.legal.find(m => m.from === G.sel && m.to === idx && m.kind !== 'ally')
+        || null;
       if (mv) { play(mv); return; }
+      const tv = G.st.b[idx];
+      if (tv && tv.t === 'V' && G.legal.some(m => m.from === G.sel && m.to === idx && m.kind === 'ally')) {
+        toast('欲结盟须先按「约盟 · 合纵连横」，再点诸侯');
+        return;
+      }
     }
 
     // 迷雾：敌子只知位置，不许点开查看身份（可吃子在上面已处理）
