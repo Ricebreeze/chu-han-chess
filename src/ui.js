@@ -4927,8 +4927,6 @@
     const canAlly = vAlive && myTurn && G.legal.some(m => m.kind === 'ally');
     const canLock = vAlive && myTurn && G.legal.some(m => m.kind === 'vlock');
     const canShield = vAlive && myTurn && G.legal.some(m => m.kind === 'vshield');
-    const vi = vAlive ? E.vIdx(G.st) : -1;
-    const canSlay = vAlive && myTurn && vi >= 0 && G.legal.some(m => m.kind === 'move' && m.cap && m.to === vi);
     const eb = $('ebar');
     if (eb) {
       const fNow = facOf(G.st.turn);
@@ -4977,11 +4975,10 @@
 
     const vb = $('vbar');
     if (vb) {
-      vb.classList.toggle('show', canAlly || canLock || canShield || canSlay);
+      vb.classList.toggle('show', canAlly || canLock || canShield);
       $('btnAlly').style.display = canAlly ? '' : 'none';
       $('btnLock').style.display = canLock ? '' : 'none';
       $('btnShield').style.display = canShield ? '' : 'none';
-      $('btnSlay').style.display = canSlay ? '' : 'none';
       $('btnLock').classList.toggle('on', G.lockMode);
     }
   }
@@ -5275,16 +5272,6 @@
       toast('点选要锁住的敌子');
     }
     syncSkillbar(); draw();
-  });
-  $('btnSlay').addEventListener('click', () => {
-    if (G.skArm && G.skArm.key === 'slay') { skCancelArm(); return; }
-    const vi = E.vIdx(G.st);
-    const mv = G.legal.find(m => m.to === vi && m.kind === 'move' && m.cap);
-    if (!mv) { toast('没有可吃诸侯的棋子'); return; }
-    skArmNow('slay', 'mode');
-    G.quick = 'slay'; G.sel = -1; G.hints = [mv];
-    syncSkillbar(); draw();
-    toast('点高亮之子袭杀诸侯 · 再点此按钮取消');
   });
 
   $('btnShield').addEventListener('click', () => {

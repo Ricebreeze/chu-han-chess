@@ -1510,7 +1510,7 @@ html { scrollbar-gutter: stable; }
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.3</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.15.4</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1557,7 +1557,6 @@ html { scrollbar-gutter: stable; }
         <button id="btnAlly">约盟 · 合纵连横</button>
         <button id="btnLock">藩旗锁路</button>
         <button id="btnShield">诸侯缓兵</button>
-        <button id="btnSlay" class="slay">袭杀诸侯</button>
       </div>
     </div>
 
@@ -1684,7 +1683,7 @@ html { scrollbar-gutter: stable; }
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.3</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.15.4</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -11586,8 +11585,6 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
     const canAlly = vAlive && myTurn && G.legal.some(m => m.kind === 'ally');
     const canLock = vAlive && myTurn && G.legal.some(m => m.kind === 'vlock');
     const canShield = vAlive && myTurn && G.legal.some(m => m.kind === 'vshield');
-    const vi = vAlive ? E.vIdx(G.st) : -1;
-    const canSlay = vAlive && myTurn && vi >= 0 && G.legal.some(m => m.kind === 'move' && m.cap && m.to === vi);
     const eb = $('ebar');
     if (eb) {
       const fNow = facOf(G.st.turn);
@@ -11636,11 +11633,10 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
 
     const vb = $('vbar');
     if (vb) {
-      vb.classList.toggle('show', canAlly || canLock || canShield || canSlay);
+      vb.classList.toggle('show', canAlly || canLock || canShield);
       $('btnAlly').style.display = canAlly ? '' : 'none';
       $('btnLock').style.display = canLock ? '' : 'none';
       $('btnShield').style.display = canShield ? '' : 'none';
-      $('btnSlay').style.display = canSlay ? '' : 'none';
       $('btnLock').classList.toggle('on', G.lockMode);
     }
   }
@@ -11934,16 +11930,6 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
       toast('点选要锁住的敌子');
     }
     syncSkillbar(); draw();
-  });
-  $('btnSlay').addEventListener('click', () => {
-    if (G.skArm && G.skArm.key === 'slay') { skCancelArm(); return; }
-    const vi = E.vIdx(G.st);
-    const mv = G.legal.find(m => m.to === vi && m.kind === 'move' && m.cap);
-    if (!mv) { toast('没有可吃诸侯的棋子'); return; }
-    skArmNow('slay', 'mode');
-    G.quick = 'slay'; G.sel = -1; G.hints = [mv];
-    syncSkillbar(); draw();
-    toast('点高亮之子袭杀诸侯 · 再点此按钮取消');
   });
 
   $('btnShield').addEventListener('click', () => {
