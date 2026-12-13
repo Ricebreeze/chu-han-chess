@@ -62,8 +62,8 @@ var Engine = (function () {
       sk: opts.sk ? JSON.parse(JSON.stringify(opts.sk)) : null,
       rules: null,
       dead: {
-        r: { K: 0, A: 0, B: 0, N: 0, R: 0, C: 0, P: 0 },
-        b: { K: 0, A: 0, B: 0, N: 0, R: 0, C: 0, P: 0 }
+        r: { K: 0, A: 0, B: 0, N: 0, R: 0, C: 0, P: 0, L: 0 },
+        b: { K: 0, A: 0, B: 0, N: 0, R: 0, C: 0, P: 0, L: 0 }
       },
       v: {
         on: false, variant: opts.variant || 'pengyue', owner: null,
@@ -2040,6 +2040,70 @@ var Engine = (function () {
   }
 
   // 记录阵亡 + 触发韩信点兵（复制）
+  /* 国士点兵（韩信复制）：吃子后同类亡子当场归队。
+     独立成函数，凡「被吃但未死」的护体机制也可调用，避免整段逻辑被提前 return 跳过。 */
+  // 本方底线行：剧本按开局帅位定，普通局红九行、黑零行
+  function baseRow(st, c) {
+    const R = st && st.rules;
+    if (R && R.base && R.base[c] != null) return R.base[c];
+    return c === 'r' ? 9 : 0;
+  }
+
+  function gsCopy(st, ev, mover, moverFrom, q) {
+    ev = ev || []; q = q || {};
+    const gs = gsSide(st);
+    if (!gs || !mover || mover.c !== gs) return;           // 国士点兵只归「汉」所在一方
+    if (mover.temp) return;                                // 临时归队之子无功可立
+    const evn = evActive(st);
+    if (evn && evn.id === 'duandao') return;               // 断甬道：奇谋尽废
+    if (evn && evn.id === 'guling') return;                // 固陵挫汉：招贤失灵
+    if (evn && evn.id === 'aocang') return;                // 敖仓取粮：皆不得用技
+    if (mover.t === 'A' || mover.t === 'K') return;      // 士自身不触发
+    if (!advisorAlive(st, gs)) return;                    // 国士已亡，谋断
+    // 先判定这一手到底能不能点兵：没有同类阵亡者、或该类已满编，压根不会发动，
+    // 此时不得消耗敌方的「诸侯缓兵」埋伏（否则等于白送一次化解）
+    if (st.dead[gs][mover.t] <= 0) return;                // 无同类阵亡者
+    const capT = MAXCNT[gs][mover.t];
+    if (capT == null) return;                              // 非常规兵种（游骑等）不参与点兵
+    if (count(st, gs, mover.t) + 1 > capT) return;          // 该类已满编（如双炮俱在）
+    if (st.v && st.v.on && st.v.banCopy >= st.ply) return; // 结盟代价：一回合不点兵
+    if (st.noReinforce && st.noReinforce.c === gs && st.ply < st.noReinforce.until) return;  // 李左车之计
+    if (vCancel(st, gs, ev, 'copy')) return;              // 诸侯缓兵：化解
+
+    st.dead[gs][mover.t]--;
+    const np = { t: mover.t, c: gs, id: st.uid++, reborn: true };
+    st.b[moverFrom] = np;
+    ev.push({ type: 'copy', t: mover.t, at: moverFrom });
+
+    // 萧规曹随：本回合点兵可再发一次
+    if (evActive(st) && evActive(st).id === 'xiaogui' && !st.gsTwice) {
+      st.gsTwice = true;
+      let t2 = null;
+      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
+        if ((st.dead[gs][tt] || 0) <= 0) continue;
+        if (!t2 || EV_VAL[tt] > EV_VAL[t2]) t2 = tt;
+      }
+      const j2 = tempSpot(st, gs);
+      if (t2 && j2 >= 0) {
+        st.dead[gs][t2]--;
+        st.b[j2] = { t: t2, c: gs, id: st.uid++, reborn: true };
+        ev.push({ type: 'copy', t: t2, at: j2 });
+      }
+    }
+
+    // 成也萧何：韩信阵亡即归九宫，国士无双不断
+    if (q.u === '韩信' && evActive(st) && evActive(st).id === 'chengxiao') {
+      const c = gs;
+      const spots = c === 'r' ? [13, 12, 14, 4, 22] : [76, 75, 77, 85, 67];
+      for (const j of spots) {
+        if (st.b[j]) continue;
+        st.b[j] = { t: 'A', c, id: st.uid++, u: '韩信', reborn: true };
+        ev.push({ type: 'copy', t: 'A', at: j, hanxin: true });
+        break;
+      }
+    }
+  }
+
   function capture(st, ev, at, q, mover, moverFrom) {
     if (!q) return;
     if (q.t === 'V') {                     // 诸侯王：不入阵亡册，不可被复生
@@ -2083,8 +2147,10 @@ var Engine = (function () {
     if (R0 && R0.juxian && R0.juxian.side === q.c && !q.ju && q.t !== 'K' && q.t !== 'V' && mover && mover.c !== q.c) {
       const back = q.c === 'b' ? at + 9 : at - 9;
       if (back >= 0 && back < 90 && !st.b[back] && Math.abs(((back / 9) | 0) - ((at / 9) | 0)) === 1) {
-        st.b[at] = null; st.b[back] = q; q.ju = 1;
+        st.b[back] = q; q.ju = 1;
+        st.b[at] = mover || null;                       // 攻方必须补上这一格，否则棋子凭空消失
         ev.push({ type: 'retreat', at: back });
+        gsCopy(st, ev, mover, moverFrom, q);            // 未死之子照旧可引动国士点兵
         return;
       }
     }
@@ -2096,6 +2162,7 @@ var Engine = (function () {
         st.b[at] = q;                                   // 守军不退
         if (moverFrom >= 0) { st.b[moverFrom] = mover; st.stuck = moverFrom; }
         ev.push({ type: 'retreat', at: at, qiangnu: 1 });
+        gsCopy(st, ev, mover, moverFrom, q);
         return;
       }
     }
@@ -2106,6 +2173,7 @@ var Engine = (function () {
         if (back >= 0 && back < 90 && !st.b[back] && Math.abs(((back / 9) | 0) - ((at / 9) | 0)) === 1) {
           st.b[back] = q; if (mover) st.b[at] = mover; q.ys = 1;
           ev.push({ type: 'retreat', at: back });
+          gsCopy(st, ev, mover, moverFrom, q);
           return;
         }
       }
@@ -2123,6 +2191,7 @@ var Engine = (function () {
         if (st.b[j]) continue;
         q.rb = 1; st.b[j] = q; if (mover) st.b[at] = mover;
         ev.push({ type: 'retreat', at: j });
+        gsCopy(st, ev, mover, moverFrom, q);
         return;
       }
     }
@@ -2195,14 +2264,31 @@ var Engine = (function () {
     }
     // 井陉背水：死地（己方底线）之子被吃，凭死战之气当场复生
     const gsB = gsSide(st);
-    if (gsB && q.c === gsB && !q.temp && q.t !== 'K' && ((at / 9) | 0) >= (gsB === 'r' ? 8 : 0) && ((at / 9) | 0) <= (gsB === 'r' ? 8 : 1) &&
-        st.rules && st.rules.backwater > 0 && advisorAlive(st, gsB)) {
-      for (const j of (gsB === 'r' ? [76, 74, 78, 67, 85, 58, 49] : [13, 15, 11, 22, 4, 31, 40])) {
-        if (st.b[j]) continue;
-        st.b[j] = { t: q.t, c: gsB, id: st.uid++, reborn: true };
-        st.rules.backwater--;
-        ev.push({ type: 'copy', t: q.t, at: j });
-        break;
+    if (gsB && q.c === gsB && !q.temp && q.t !== 'K') {
+      // 己方底线：由剧本开局摆位决定（汉背水时底线可能是第一行，不能写死为第九行）
+      const base = baseRow(st, gsB);
+      const rowAt = (at / 9) | 0;
+      // 注意：吃子时被杀之子已先被移出棋盘，若恰好是最后一名国士，这里须把它算回存活
+      const advOK = advisorAlive(st, gsB) || q.t === 'A';
+      if (Math.abs(rowAt - base) <= 1 && st.rules && st.rules.backwater > 0 && advOK) {
+        const dir = base === 0 ? 1 : -1;                 // 往本方阵内退一格的方向
+        const xAt = at % 9, cands = [];
+        for (let d = 0; d <= 1; d++) {
+          const y = base + dir * d;
+          if (y < 0 || y > 9) continue;
+          for (let x = 0; x < 9; x++) {
+            const j = IX(x, y);
+            if (st.b[j]) continue;
+            cands.push([j, Math.abs(x - xAt) + d * 4]);
+          }
+        }
+        cands.sort((a, b) => a[1] - b[1]);
+        if (cands.length) {
+          const j = cands[0][0];
+          st.b[j] = { t: q.t, c: gsB, id: st.uid++, reborn: true };
+          st.rules.backwater--;
+          ev.push({ type: 'copy', t: q.t, at: j, backwater: 1 });
+        }
       }
     }
     if (q.jx) {                          // 纪信代主：敌方僵直一回合
@@ -2211,55 +2297,7 @@ var Engine = (function () {
       ev.push({ type: 'jixinfall', at });
     }
 
-    const gs = gsSide(st);
-    if (!gs || !mover || mover.c !== gs) return;           // 国士点兵只归「汉」所在一方
-    if (mover.temp) return;                                // 临时归队之子无功可立
-    const evn = evActive(st);
-    if (evn && evn.id === 'duandao') return;               // 断甬道：奇谋尽废
-    if (evn && evn.id === 'guling') return;                // 固陵挫汉：招贤失灵
-    if (evn && evn.id === 'aocang') return;                // 敖仓取粮：皆不得用技
-    if (mover.t === 'A' || mover.t === 'K') return;      // 士自身不触发
-    if (!advisorAlive(st, gs)) return;                    // 国士已亡，谋断
-    // 先判定这一手到底能不能点兵：没有同类阵亡者、或该类已满编，压根不会发动，
-    // 此时不得消耗敌方的「诸侯缓兵」埋伏（否则等于白送一次化解）
-    if (st.dead[gs][mover.t] <= 0) return;                // 无同类阵亡者
-    if (count(st, gs, mover.t) + 1 > MAXCNT[gs][mover.t]) return;  // 该类已满编（如双炮俱在）
-    if (st.v && st.v.on && st.v.banCopy >= st.ply) return; // 结盟代价：一回合不点兵
-    if (st.noReinforce && st.noReinforce.c === gs && st.ply < st.noReinforce.until) return;  // 李左车之计
-    if (vCancel(st, gs, ev, 'copy')) return;              // 诸侯缓兵：化解
-
-    st.dead[gs][mover.t]--;
-    const np = { t: mover.t, c: gs, id: st.uid++, reborn: true };
-    st.b[moverFrom] = np;
-    ev.push({ type: 'copy', t: mover.t, at: moverFrom });
-
-    // 萧规曹随：本回合点兵可再发一次
-    if (evActive(st) && evActive(st).id === 'xiaogui' && !st.gsTwice) {
-      st.gsTwice = true;
-      let t2 = null;
-      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
-        if ((st.dead[gs][tt] || 0) <= 0) continue;
-        if (!t2 || EV_VAL[tt] > EV_VAL[t2]) t2 = tt;
-      }
-      const j2 = tempSpot(st, gs);
-      if (t2 && j2 >= 0) {
-        st.dead[gs][t2]--;
-        st.b[j2] = { t: t2, c: gs, id: st.uid++, reborn: true };
-        ev.push({ type: 'copy', t: t2, at: j2 });
-      }
-    }
-
-    // 成也萧何：韩信阵亡即归九宫，国士无双不断
-    if (q.u === '韩信' && evActive(st) && evActive(st).id === 'chengxiao') {
-      const c = gs;
-      const spots = c === 'r' ? [13, 12, 14, 4, 22] : [76, 75, 77, 85, 67];
-      for (const j of spots) {
-        if (st.b[j]) continue;
-        st.b[j] = { t: 'A', c, id: st.uid++, u: '韩信', reborn: true };
-        ev.push({ type: 'copy', t: 'A', at: j, hanxin: true });
-        break;
-      }
-    }
+    gsCopy(st, ev, mover, moverFrom, q);
   }
 
 

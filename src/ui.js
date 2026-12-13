@@ -3809,6 +3809,15 @@
         backwater: fl.backwater || 0,
         sq: {}, amb: {}
       };
+      // 各方底线行：取开局帅位所在行（背水／北上攻坚的剧本，汉的底线可能在第一行）
+      G.st.rules.base = (() => {
+        const o = {};
+        for (const c of ['r', 'b']) {
+          const kp = (G.stage.pieces || []).find(a => a[2] === 'K' && a[3] === c);
+          o[c] = kp ? kp[1] : (c === 'r' ? 9 : 0);
+        }
+        return o;
+      })();
       const alR = (G.stage.allow && G.stage.allow.r) || [];
       const alB = (G.stage.allow && G.stage.allow.b) || [];
       // 技能归属按 allow 表落到具体一方，不再假定「黑方专属」
