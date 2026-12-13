@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>楚河汉界 · 技能象棋</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;900&family=Ma+Shan+Zheng&display=swap">
+<style>
+<!--CSS-->
+  .vtag { margin-left: 8px; font-size: 11px; letter-spacing: 1px; color: rgba(214,196,150,.55); vertical-align: 2px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.14.8</span></div>
+  <div class="spacer"></div>
+  <button class="btn ghost" id="btnLook">外 观</button>
+  <button class="btn ghost" id="btnRules">规 则</button>
+  <button class="btn ghost" id="btnUndo">悔 棋</button>
+  <button class="btn" id="btnRestart">重新开局</button>
+  <button class="btn ghost" id="btnQuit">退出对局</button>
+</header>
+
+<main class="stage">
+  <section class="board-col">
+    <div class="turnbar" id="turnbar">
+      <span class="dot"></span>
+      <span class="who" id="turnWho">红方 · 刘邦</span>
+      <span class="hint" id="turnHint">行棋中</span>
+      <span class="spacer" style="flex:1"></span>
+      <span class="hint" id="turnMode">人机对战</span>
+    </div>
+
+    <div class="eventbar" id="eventbar">
+      <span class="ico">典</span>
+      <span class="nm" id="evName"></span>
+      <span class="ds" id="evDesc"></span>
+      <span class="cd" id="evCd"></span>
+    </div>
+
+    <div class="skill-slot" id="skillSlot">
+      <div class="skillbar" id="skillbar">
+        <button id="btnMass">破釜沉舟 · 诸卒齐进</button>
+        <button id="btnSpawn">乌江渡 · 落卒</button>
+        <span class="skchip" id="chipBa" title="霸王举鼎 · 九宫之内任意腾挪，可入红宫">霸 · 霸王举鼎</span>
+        <span class="skchip" id="chipZi" title="拔山盖世 · 将可食己方之子">拔 · 拔山盖世</span>
+      </div>
+
+      <div class="skillbar ebar" id="ebar">
+        <button id="btnMou">张良筹谋 · 暗易楚阵</button>
+        <button id="btnDbl">彭城狂飙 · 择子连驰</button>
+        <button id="btnJx">纪信诳楚 · 一念入宫</button>
+        <button id="btnSim">汉营演策 · 推演</button>
+      </div>
+
+      <div class="skillbar sbar" id="stagBar"></div>
+
+      <div class="skillbar vbar" id="vbar">
+        <button id="btnAlly">约盟 · 合纵连横</button>
+        <button id="btnLock">藩旗锁路</button>
+        <button id="btnShield">诸侯缓兵</button>
+        <button id="btnSlay" class="slay">袭杀诸侯</button>
+      </div>
+    </div>
+
+    <div class="board-frame">
+      <div class="simbar" id="simBar">
+        <span class="sim-tag">演策</span>
+        <span class="sim-tip" id="simTip">推演中 · 不改变真实棋局</span>
+        <button id="btnSimUndo">悔一步</button>
+        <button id="btnSimReset">重置</button>
+        <button id="btnSimExit">退出推演</button>
+      </div>
+      <canvas id="board"></canvas>
+      <div class="banner" id="banner">
+        <div class="nm" id="bannerName"></div>
+        <div class="line"></div>
+        <div class="sub" id="bannerSub"></div>
+      </div>
+    </div>
+
+    <!-- 联机聊天 -->
+    <div class="chat-dock" id="chatDock">
+      <button class="chat-tab" id="chatTab"><span>聊 天</span><i class="chat-badge" id="chatBadge">0</i></button>
+      <div class="chat-pane" id="chatPane">
+        <div class="chat-head">
+          <span class="ttl">对 局 聊 天</span>
+          <span class="who" id="chatWho">汉 · 无名客</span>
+          <button class="chat-x" id="chatMin">收起</button>
+        </div>
+        <div class="chat-list" id="chatList"></div>
+        <div class="chat-quick">
+          <button data-qs="好棋！">好棋！</button>
+          <button data-qs="承让承让">承让</button>
+          <button data-qs="再战一局？">再战？</button>
+          <button data-qs="这一手有点险">有点险</button>
+        </div>
+        <div class="chat-in">
+          <input id="chatInput" maxlength="80" placeholder="说点什么…（回车发送）">
+          <button id="chatSend">发 送</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="card">
+      <h3>战 局</h3>
+      <div class="side-row"><span class="k">回合</span><span class="v" id="stPly">第 1 手</span></div>
+      <div class="side-row"><span class="k">模式</span><span class="v" id="stMode">人机对战</span></div>
+      <div class="side-row"><span class="k">状态</span><span class="v" id="stState">对弈中</span></div>
+      <div class="side-row" id="stObjRow" style="display:none"><span class="k">目标</span><span class="v" id="stObj">—</span></div>
+      <div class="side-row" id="clkRow" style="display:none"><span class="k">计时</span><span class="v" id="stClk">—</span></div>
+      <div class="side-row" id="stBoardRow" style="display:none"><span class="k">棋盘</span><span class="v" id="stBoard">—</span></div>
+      <div class="side-row" id="stTerrRow" style="display:none"><span class="k">地形</span><span class="v" id="stTerr">—</span></div>
+      <div class="side-row" id="stMechRow" style="display:none"><span class="k">玩法</span><span class="v" id="stMech" style="font-size:12px;line-height:1.65;white-space:normal;text-align:right">—</span></div>
+    </div>
+
+    <div class="card" id="moodCard">
+      <h3 id="moodTitle">楚 汉 大 势</h3>
+      <div class="mood" id="moodBar">
+        <div class="mood-row">
+          <span class="mh" id="moodL">汉</span>
+          <span class="mt" id="moodTx">势均力敌</span>
+          <span class="mc" id="moodR">楚</span>
+        </div>
+        <div class="mtrack">
+          <div class="mfill" id="moodFill"></div>
+          <div class="mknob" id="moodKnob"></div>
+          <div class="mmid"></div>
+        </div>
+        <div class="mnote">仅作大势参考 · 不判胜负</div>
+      </div>
+    </div>
+
+    <div class="card" id="vCard" style="display:none">
+      <h3>诸 侯 · 列 国</h3>
+      <div class="vhead">
+        <span class="vtag" id="vTag">中立</span>
+        <span class="vname" id="vName">彭越</span>
+      </div>
+      <div class="vnote" id="vNote">诸侯观望，可拉拢或剪除</div>
+      <div class="vmeta">
+        <span id="vUses">奇谋 2 / 2</span>
+        <span id="vState"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 id="pRTitle">红 · 刘邦（汉）</h3>
+      <div class="skills" id="redSkills"></div>
+      <div style="margin-top:12px;font-size:11px;letter-spacing:.16em;color:var(--muted)">阵亡</div>
+      <div class="grave" id="graveRed"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="pBTitle">黑 · 项羽（楚）</h3>
+      <div class="skills" id="blackSkills"></div>
+      <div style="margin-top:12px;font-size:11px;letter-spacing:.16em;color:var(--muted)">阵亡</div>
+      <div class="grave" id="graveBlack"></div>
+    </div>
+
+    <div class="card">
+      <h3>棋 谱</h3>
+      <div class="log" id="logRows"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ===================== 开场 ===================== -->
+<div class="overlay show" id="startScreen">
+  <div class="start-bg" aria-hidden="true">
+    <img src="assets/hero.jpg" alt="">
+    <span class="bg-embers"></span>
+  </div>
+  <div class="sheet start-sheet">
+    <div class="start-hero">
+      <div class="camp camp-han">
+        <div class="camp-banner"><span class="camp-zi">汉</span></div>
+        <div class="camp-tx">
+          <b>刘 邦</b>
+          <i>国士无双 · 韩信在阵</i>
+        </div>
+      </div>
+      <div class="hero-mid">
+        <div class="hero-eyebrow">公元前 206 — 前 202</div>
+        <div class="hero-title">楚 汉 争 霸</div>
+        <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.14.8</span></div>
+      </div>
+      <div class="camp camp-chu">
+        <div class="camp-banner"><span class="camp-zi">楚</span></div>
+        <div class="camp-tx">
+          <b>项 羽</b>
+          <i>力拔山兮 · 破釜沉舟</i>
+        </div>
+      </div>
+    </div>
+
+    <div class="council-hd"><span class="ln"></span><em>军 议 · 择 阵</em><span class="ln"></span></div>
+
+    <div class="mode-grid">
+      <div class="mode" data-mode="ai">
+        <div class="mnum">壹</div>
+        <div class="t">人 机 对 战</div>
+        <div class="d">独自挑战霸王<br>三档棋力可选</div>
+        <div class="seal">弈</div>
+      </div>
+      <div class="mode on" data-mode="local">
+        <div class="mnum">贰</div>
+        <div class="t">本 地 双 人</div>
+        <div class="d">同屏轮流落子<br>一决高下</div>
+        <div class="seal">战</div>
+      </div>
+      <div class="mode" data-mode="net">
+        <div class="mnum">叁</div>
+        <div class="t">联 机 对 战</div>
+        <div class="d">一链接即入局<br>千里同枰</div>
+        <div class="seal">盟</div>
+      </div>
+    </div>
+
+    <div class="council">
+      <div class="opt-row" id="netRuleTip" style="display:none">
+        <span class="ev-tip" style="color:#d9c49a">联机对局的典故／上限／诸侯／地形／迷雾，进房后由房主在「房间规则」里统一设定，这里不再重复设置。</span>
+      </div>
+      <div class="opt-row" id="aiOpts" style="display:none">
+        <span class="lab">执 子</span>
+        <button class="chip on" data-side="r">红 · 刘邦</button>
+        <button class="chip" data-side="b">黑 · 项羽</button>
+        <span class="lab" style="margin-left:14px">棋 力</span>
+        <button class="chip" data-level="easy">简单</button>
+        <button class="chip on" data-level="normal">普通</button>
+        <button class="chip" data-level="hard">困难</button>
+      </div>
+
+      <div class="opt-row" id="evOpts">
+        <span class="lab">典 故</span>
+        <button class="chip on" data-ev="on">开启事件</button>
+        <button class="chip" data-ev="off">关闭事件</button>
+        <span class="ev-tip">随机降临楚汉典故</span>
+      </div>
+
+      <div class="opt-row" id="evMaxOpts">
+        <span class="lab">上 限</span>
+        <button class="chip on" data-evm="2">一局最多 2 次</button>
+        <button class="chip" data-evm="4">最多 4 次</button>
+        <button class="chip" data-evm="99">不限次数</button>
+        <span class="ev-tip">同一局典故合计触发上限</span>
+      </div>
+
+      <div class="opt-row" id="vasOpts">
+        <span class="lab">诸 侯</span>
+        <button class="chip" data-vas="off">标准楚汉</button>
+        <button class="chip on" data-vas="on">列国观望 · 带诸侯王</button>
+        <span class="ev-tip">河界正中一位中立诸侯，可拉拢、可剪除</span>
+      </div>
+
+      <div class="opt-row" id="terrOpts">
+        <span class="lab">地 形</span>
+        <button class="chip" data-terr="on">开启地形</button>
+        <button class="chip on" data-terr="off">关闭地形</button>
+        <span class="ev-tip">开启后棋盘自带地形格位与效果 · 人机／本地／联机通用，联机由房主设定</span>
+      </div>
+
+      <div class="opt-row" id="boardOpts" style="display:none">
+        <span class="lab">棋 盘</span>
+        <select class="board-sel" id="boardPick"></select>
+        <span class="ev-tip" id="boardTip">随机棋盘 · 每局重抽，不连出同一张</span>
+      </div>
+
+      <div class="opt-row" id="fogOpts">
+        <span class="lab">迷 雾</span>
+        <button class="chip" data-fog="on">开启</button>
+        <button class="chip on" data-fog="off">关闭</button>
+        <span class="ev-tip">敌子只见其位、不知其名 · 人机／本地／联机通用，联机由房主设定</span>
+      </div>
+    </div>
+
+    <div class="start-lore">
+      <div class="lore-side han"><b>汉</b><span>一士守宫，吃子即招魂；亡子归位，越打越盛。</span></div>
+      <div class="lore-side chu"><b>楚</b><span>诸卒齐进、九宫腾挪、食己之子，过河更可落卒。</span></div>
+    </div>
+
+    <div class="start-foot">
+      <div class="foot-links">
+        <button class="btn ghost" id="btnStage">剧 情</button>
+        <button class="btn ghost" id="btnAch">成 就</button>
+        <button class="btn ghost" id="btnLook2">外 观</button>
+        <button class="btn ghost" id="btnRules2">详读规则</button>
+      </div>
+      <button class="btn btn-launch" id="btnStart">开 局 · 点 将</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 外观 ===================== -->
+<div class="overlay" id="lookScreen">
+  <div class="scene-bg" aria-hidden="true">
+    <img src="assets/hero.jpg" alt="">
+    <span class="bg-embers"></span>
+  </div>
+  <div class="sheet">
+    <h2>外 观</h2>
+    <div class="lead">棋盘皮肤 · 局势显示 · 对局中亦可随时切换</div>
+
+    <div class="skin-grid skin-grid6">
+      <div class="skin-opt on" data-skin="rongyang">
+        <div class="prev prev-ry"><i></i></div>
+        <div class="st">荥阳壁垒</div><div class="sd">夯土营垒 · 攻守拉锯</div>
+      </div>
+      <div class="skin-opt" data-skin="gaixia">
+        <div class="prev prev-gx"><i></i></div>
+        <div class="st">垓下荒原</div><div class="sd">枯草残旗 · 残局萧瑟</div>
+      </div>
+      <div class="skin-opt" data-skin="guangwu">
+        <div class="prev prev-gw"><i></i></div>
+        <div class="st">广武山峙</div><div class="sd">山石深涧 · 冷青岩壁</div>
+      </div>
+      <div class="skin-opt" data-skin="hangu">
+        <div class="prev prev-hg"><i></i></div>
+        <div class="st">函谷古关</div><div class="sd">石鼓铭文 · 古朴厚重</div>
+      </div>
+      <div class="skin-opt" data-skin="sishui">
+        <div class="prev prev-ss"><i></i></div>
+        <div class="st">泗水轻舟</div><div class="sd">淡墨山水 · 清雅护眼</div>
+      </div>
+      <div class="skin-opt" data-skin="junzhang">
+        <div class="prev prev-jz"><i></i></div>
+        <div class="st">军帐夜弈</div><div class="sd">烛火金线 · 暗调夜景</div>
+      </div>
+    </div>
+    <div class="look-note" style="margin-top:2px">
+      皮肤会记住你的选择，刷新网页也不会改回默认。<b>垓下荒原</b>需通关「垓下合围」，<b>广武山峙</b>需通关「鸿门赴宴」。
+    </div>
+
+    <div class="skin-sub">剧 情 战 场 · 五 十 五 块 专 属 棋 盘</div>
+    <div class="skin-grid skin-grid6" id="stageSkinGrid"></div>
+    <div class="look-note" style="margin-top:2px">
+      剧情对局自动使用该关专属棋盘；全战役棋盘（第二阶段 39 关）已直接开放，可自由选作皮肤。
+    </div>
+
+    <div class="opt-row">
+      <span class="lab">大 势 条</span>
+      <button class="chip on" data-mood="on">开启</button>
+      <button class="chip" data-mood="off">关闭</button>
+      <span class="ev-tip">一条楚汉大势，红盛则偏汉，黑盛则偏楚</span>
+    </div>
+
+    <div class="opt-row">
+      <span class="lab">音 效</span>
+      <button class="chip on" data-sfx="on">开启</button>
+      <button class="chip" data-sfx="off">关闭</button>
+      <span class="ev-tip">久战不下时，会缓缓响起楚歌</span>
+    </div>
+
+    <div class="opt-row">
+      <span class="lab">对白配音</span>
+      <button class="chip on" data-voice="on">开启</button>
+      <button class="chip" data-voice="off">关闭</button>
+      <span class="ev-tip">剧情人物开口说话，按人物调声</span>
+    </div>
+
+    <div class="opt-row">
+      <span class="lab">背 景 乐</span>
+      <button class="chip on" data-bgm="on">开启</button>
+      <button class="chip" data-bgm="off">关闭</button>
+      <span class="ev-tip">史诗楚汉配乐，进入对局即起</span>
+    </div>
+
+    <div class="opt-row">
+      <span class="lab">音 效</span>
+      <input type="range" id="volRange" min="0" max="500" step="5" value="140">
+      <span class="vol-val" id="volVal">140%</span>
+      <button class="chip" id="btnVolFull">满</button>
+      <span class="ev-tip">落子与技能音效，0–500%</span>
+    </div>
+
+    <div class="opt-row">
+      <span class="lab">背景乐</span>
+      <input type="range" id="musRange" min="0" max="200" step="5" value="90">
+      <span class="vol-val" id="musVal">90%</span>
+      <button class="chip" id="btnMusFull">满</button>
+      <span class="ev-tip">史诗配乐与楚歌，0–200%，与音效分开</span>
+    </div>
+
+    <div class="hr"></div>
+    <div class="look-note">
+      <b>招贤之师</b>：韩信点兵复生之子带淡金微光，一眼可辨。<br>
+      <b>霸王玄甲</b>：项羽立绘更大、重甲包边，落子带拖影。
+    </div>
+
+    <div class="opt-row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn ghost" id="btnAch2">查看成就</button>
+      <button class="btn" id="btnCloseLook">完 成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 剧情残局 ===================== -->
+<div class="overlay" id="stageScreen">
+  <div class="scene-bg" aria-hidden="true">
+    <img src="assets/hero.jpg" alt="">
+    <span class="bg-embers"></span>
+  </div>
+  <div class="sheet">
+    <h2>剧 情</h2>
+    <div class="lead">秦失其鹿 · 楚汉相争 · 决战垓下 · 汉初定鼎 —— 五十五段剧本（全战役总表），各有专属棋盘、专属兵种、军令与完美条件</div>
+    <div class="stage-list" id="stageList"></div>
+    <div class="opt-row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn ghost" id="btnCloseStage">返 回</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 成就 ===================== -->
+<div class="overlay" id="achScreen">
+  <div class="scene-bg" aria-hidden="true">
+    <img src="assets/hero.jpg" alt="">
+    <span class="bg-embers"></span>
+  </div>
+  <div class="sheet">
+    <h2>成 就</h2>
+    <div class="lead">绝杀名录 · 剧情剧本 · 棋力 · 彩蛋</div>
+    <div class="ach-wrap" id="achWrap"></div>
+    <div class="opt-row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn" id="btnCloseAch">完 成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 规则 ===================== -->
+<div class="overlay" id="rulesScreen">
+  <div class="scene-bg" aria-hidden="true">
+    <img src="assets/hero.jpg" alt="">
+    <span class="bg-embers"></span>
+  </div>
+  <div class="sheet">
+    <h2>棋 规</h2>
+    <div class="lead">除下列变体，一切依中国象棋常例</div>
+    <div class="rules">
+      <h4>一 · 总则</h4>
+      <ul>
+        <li>走子、吃子、将军、应将、困毙、照面（白脸将）皆依中国象棋常例；以下只列<b>常棋没有</b>的东西。</li>
+        <li><b class="red-b">汉之韩信只此一枚</b>：汉方的士永远只有一枚（韩信），固定立在帅正前方一路；其余势力的士照常成对居九宫。</li>
+        <li><b class="red-b">国士无双（汉·被动）</b>：韩信在阵时，汉方除士、帅以外的任何子吃子后，若己方曾有同类型棋子阵亡，则该亡子复生于吃子者吃子前的位置。上限为常例满编（车马炮相各 2、兵 5），士不复生。</li>
+        <li><b class="blk-b">霸王走法（楚·被动）</b>：项羽在九宫内只走直线，出宫后可斜走一格；斜走后本回合歇一手。项羽绝不能像普通将那样在九宫格里随意斜挪。</li>
+        <li><b class="blk-b">自吃开路（楚·被动）</b>：项羽可吃掉自己的一枚子来腾位突进。</li>
+        <li>所有技能按钮都<b>点第二下取消</b>（与「推演」一致），不会因为误点而白白耗掉一次军令。</li>
+      </ul>
+
+      <h4>二 · 十六家势力与专属技能</h4>
+      <ul>
+        <li><b class="red-b">汉</b>（红）：国士无双（被动）· 汉营演策（被动，可开推演看推荐着法，每局三次）</li>
+        <li><b class="blk-b">楚</b>：霸王走法（被动）· 楚兵冲锋（主动，诸卒齐进一格）· 自吃开路（被动）</li>
+        <li><b>张楚</b>：揭竿（主动，诸卒齐进，整局一次）· 篝火狐鸣（主动，敌兵两回合不得进兵）· 流民从军（被动，损两卒底线补一卒）</li>
+        <li><b>秦</b>：徭役增卒（被动，每四回合底线补卒）· 强弩拒关（被动，守关隘/城墙被吃改为击退，每子一次）· 连坐军法（被动，吃秦子者被锁一回合，限三次）</li>
+        <li><b>三秦</b>：三秦互援（被动，己子被吃后邻子补位一格，每回合一次）· 塞王据关（被动，隘口格不可被斜向吃）· 降卒归汉（被动，汉吃秦卒有一半机会就地收编）</li>
+        <li><b>赵</b>：据险扼隘（被动，隘口被吃改为退一格）· 驱羊入死地（主动，迫使邻旁敌兵后退一格，每回合一次）· 弃壁骄兵（被动，每三回合后军上前）</li>
+        <li><b>齐楚联军</b>：半渡自乱（被动，入河道即止步）· 联军不合（被动，每回合随机一子不听号令）· 龙且轻进（主动，龙且连走两步，整局两次）</li>
+        <li><b>匈奴</b>：控弦增援（被动，每两回合外圈补控弦卒）· 鸣镝齐射（被动，每三回合封锁一侧）· 雪原游骑（被动，骑类雪地不减速，站雪地可斜走一格）</li>
+        <li><b>淮南</b>：诸侯援兵（主动，挂援兵令抵消对手下一道主动技）· 锁锋（主动，封敌一子一回合）· 蜂起聚众（被动，每两回合补叛军）· 反覆无常（主动，倒戈一次）</li>
+        <li><b>韩</b>：纵横（主动，己方两子互换）· 劲弩（主动，推敌一子后撤一格，退无可退则锁锋）· 复国旧部（被动，阵亡之士可回场两名）</li>
+        <li><b>齐</b>：富庶粮足（被动，齐兵免疫后退、减速与锁锋）· 火牛阵（主动，一整行敌子后退一格并锁锋）· 坚城（被动，内城格上的齐子不受冲锋推移）</li>
+        <li><b>魏</b>：武卒重装（被动，魏武卒不吃第二次追击）· 大梁水网（被动，魏子视河道为陆地）· 决河灌敌（主动，整行敌子被水推退并锁锋）</li>
+        <li><b>燕</b>：骑射游走（被动，燕骑每局两次可连走两步）· 苦寒补给（被动，每三回合后补一卒，上限四）· 刺秦突袭（主动，己方士直线突进至多三格，可吃子）</li>
+        <li><b>代</b>：代骑突骑（被动，代骑不减速、不吃推退）· 依山为垒（被动，要地之子被吃改为后退一格）· 弃地诱敌（主动，弃一处据点，三手内全军免锁）</li>
+        <li><b>流寇</b>：闭门（被动，守门之军只受正面攻击）· 劫粮（主动，夺去敌方最靠前的一枚兵）· 聚啸（被动，每损两卒后方补一卒，上限三）</li>
+        <li>技能只归本势力：楚的技能不会出现在秦身上，张楚也不会出现「纪信诳楚」。剧本里没有势力的主动技就不会生成按钮，纯被动势力开局没有按钮是正常的。</li>
+      </ul>
+
+      <h4>三 · 专属兵种（常棋没有的棋子）</h4>
+      <ul>
+        <li><b>戍卒长</b>（张楚，同兵，可后退一格）· <b>亭卒</b>（汉，同兵，可后退保命）· <b>刑徒</b>（秦，不能后退，不入阵亡册）</li>
+        <li><b>降卒</b>（楚受降所得，未过河可横走，不能后退）· <b>残兵</b>（汉，被吃时一半机会退回后方）· <b>巷兵</b>（秦／张楚，可站屋格、可穿屋移动）</li>
+        <li><b>江东子弟</b>（楚，吃子后可再走一格）· <b>技击士</b>（齐，吃子后再走一格，不能连吃）· <b>秦锐士</b>（秦，吃子后可横走追击一格）</li>
+        <li><b>魏武卒</b>（魏，可斜走一格侧击）· <b>魏壁垒兵</b>（魏，同士，站本方九宫免疫冲锋）· <b>韩死士</b>（韩，同士可吃子，被吃与攻击方同归于尽）</li>
+        <li><b>代骑</b>（代，日字无蹩腿，山地雪地不减速，不能进九宫）· <b>燕骑</b>（燕，日字无蹩腿，每局两次连走两步）· <b>匈奴游骑</b>（匈奴，日字无蹩腿，雪地不减速）</li>
+        <li><b>匈奴建制</b>：单于（王庭之主）· 骨都侯（同士）· 冲车（同车）· 射士（横竖一格，不走斜）· 控弦卒（同兵）</li>
+        <li><b>专属人物</b>：项梁、纪信、龙且、怀王按各自剧本登场，不计入势力兵种体系。</li>
+      </ul>
+
+      <h4>四 · 棋盘地形（八种）</h4>
+      <ul>
+        <li><b>泥沼</b>：踏入即止步，本回合不能再动（骑类照样陷）。</li>
+        <li><b>雪原</b>：踏入即止步；马、游骑、代骑、燕骑等骑类不减速。</li>
+        <li><b>隘口／窄道</b>：踏入即止步，并阻挡车、炮的直线通路。</li>
+        <li><b>河道</b>：不可停留（车炮可越过）；齐楚之子入河即自乱。</li>
+        <li><b>城墙／山壁</b>：不可进入，阻车炮；巷兵可站可穿。</li>
+        <li><b>要地</b>（高台／营垒／军门）：仅着色，占之得势；代的「依山为垒」在此生效。</li>
+        <li><b>巷陌</b>：横向一次只能挪一格，车炮亦然。</li>
+        <li><b>城垣</b>：可进入但止步，并阻车炮。</li>
+        <li><b>开关</b>：普通模式（人机／本地／联机）默认<b>关闭地形</b>——此时棋盘只是皮肤，各看各的；开启后由房主选定棋盘（可设随机），对局中双方都看房主选的那张，并吃它的地形效果。</li>
+      </ul>
+
+      <h4>五 · 剧情模式（五十五段剧本）</h4>
+      <ul>
+        <li>四章：<b>秦失其鹿</b>（大泽乡至蓝田入关）· <b>楚汉相争</b>（鸿门至广武）· <b>决战垓下</b>（垓下、乌江）· <b>汉初定鼎</b>（白登、淮南）与列国诸战（韩、齐、魏、燕、代、流寇）。</li>
+        <li><b>目标三型</b>：斩将（限手内吃将）· 守满（撑满指定手数）· 占点（夺敖仓、霸王渡江等）。开局即在本关横幅里写明目标与特色玩法。</li>
+        <li>每关有<b>专属棋盘</b>与地形、<b>专属军令</b>、多轮人物对白（可开配音）、两处<b>限定典故</b>；通关后该棋盘进入「外观 · 剧情战场」。</li>
+        <li><b>势力配色与描边</b>：汉正红／深灰、楚墨黑／描金、张楚赭土／米白、秦深炭／银灰、三秦暗青灰／浅灰、赵石青／白、齐楚暗金棕／深褐、匈奴苍狼灰／霜白、淮南暗紫／浅黄、韩土黄、齐金褐、魏靛蓝、燕黛绿、代褐灰、流寇泥灰；描边另分实线、虚线、点线三式（如三秦、赵、燕、代用虚线，张楚、匈奴、齐楚、淮南、流寇用点线）。棋子底色、字色、光晕、大势条、技能条、吃子特效全随势力切换。</li>
+        <li><b>开局</b>：单人（你执本关主角）· 同屏双人（红在下轮流行棋）· 联机（开房发链接，两人各执一方）。</li>
+        <li><b>完美条件</b>：限定手数或保全某类子，达成记完美星与「剧本完美」成就。</li>
+        <li><b>韩信在不在军中（依史实分档）</b>：前206 年拜将之前（大泽乡、巨鹿、蓝田、鸿门、霸上、陈县、宛城、峣关、分封、烧栈道诸战）韩信尚未入汉营，此期各关<b>没有国士无双</b>；自「韩信拜将」起至潍水、井陉、垓下、乌江、陈下会师诸战在阵；彭城、荥阳、成皋、广武、鸿沟、固陵、白登、淮南平叛诸战韩信不在军中（已为齐王或已徙楚），同样无国士。</li>
+        <li><b>汉王亲军 · 飞入九宫</b>（剧情专属，仅无韩信之汉方）：一局限一次。发动后汉军除帅以外诸子<b>随机飞入己方九宫</b>；若九宫已有敌子，飞来的子直接把它踏杀（敌帅、诸侯不可踏）；九宫飞满、或本已无空处可落，则余子不再飞。韩信在阵的关目不授此令。</li>
+        <li><b>十关特色玩法（真实计数器/状态）</b>：曹阳溃败「疲劳计数＋刑徒补充」（每五手秦军禁吃一手，秦每损一子底线补卒，限五）· 沛县起兵「乡勇招降」（吃秦卒约半数倒戈为汉卒，限五）· 吴中募兵「募勇」（每吃两子，己方兵下一手多走一格）· 薛城会盟「三选一」（割地退敌两子／诸侯援兵一次／观望）· 濮阳决水「水位上涨」（每八手涨一行，淹格不可通行、水中子不得移动，涨至第三行止）· 陈留取粮「粮仓累计」（己方子停粮仓满三次，全军本关多走一格）· 开封攻守「云梯」（一次性，己方非帅子直接登城墙空位）· 分封诸侯「二选一」（分封退敌两子／不分封全军多走一格）· 废丘围城「围城计时」（满十二手守军只走一格，满二十手城破守军溃散）· 随何说英布「说服进度」（每四手＋1，满三英布归汉、楚方半数撤走）。</li>
+        <li><b>霸上受降</b>（第 23 关）：开局即弹「受降／斩之」——受降则秦军尽降、本关当场记功并得「仁德」；斩之则降卒尽诛、汉军全军<b>多走一格</b>，但失仁德之名。此后鸿沟议和另有「守约／背约」分支。</li>
+      </ul>
+
+      <h4>六 · 典故事件（对局中随机降临）</h4>
+      <ul>
+        <li>可在开局设置<b>开启／关闭</b>并自定一局上限（默认 2 次，另有 4 次／不限）；开启后约每七至十手一次，每次持续一回合（部分两回合）。若某事件一生效就会让一方当场无着或被绝杀，则弃置另择。</li>
+        <li><b>萧何馈饷</b>：红帅不得移动，红士不可被吃。</li>
+        <li><b>范增示玦</b>：楚将可连斜，但不得自食其子。</li>
+        <li><b>断甬道</b>：双方技能尽废，只走常棋。</li>
+        <li><b>楚歌四起</b>：黑卒不得集体冲锋。</li>
+        <li><b>阵前约和</b>：双方各归一亡子（标记「临」），两回合后隐去。</li>
+        <li><b>陈平反间</b>：黑方只可自食，不得吃红子。</li>
+        <li><b>张良筹谋</b>：汉方可暗易楚军二三子之位（不动楚将），点「张良筹谋」一手施为。</li>
+        <li><b>纪信诳楚</b>：汉方一子可一念直入敌方九宫（可吃子）。</li>
+        <li><b>彭城狂飙</b>：楚方一子（非将）连走两步。</li>
+        <li><b>固陵挫汉</b>：汉方点兵失效，招贤之子不得动。</li>
+        <li><b>霸王射帥</b>：汉帅不得移驾，汉士不得吃子。</li>
+        <li><b>彭越袭后</b>：场上有诸侯则免费得一术；无诸侯则封楚一次冲锋。</li>
+        <li><b>英布归汉</b>：楚盟诸侯归中立，或汉方下次约盟免代价。</li>
+        <li><b>十面埋伏</b>：楚子不得踏入汉宫。</li>
+        <li><b>敖仓取粮</b>：双方各进一卒，此后皆不得发动技能。</li>
+        <li><b>大风扬沙</b>：河界两子错位，阵形纷乱。</li>
+      </ul>
+
+      <h4>六之二 · 续编典故（据《典故事件库》增补）</h4>
+      <ul>
+        <li><b>约法三章</b>／<b>江东子弟</b>：汉／楚从阵亡池取最高一员归队后方，当回合不可动，两回合后自去。</li>
+        <li><b>樊哙闯帐</b>：汉帅两回合内不可被吃。</li>
+        <li><b>破釜沉舟</b>：楚方一子连走两步，且本回合不得后退。</li>
+        <li><b>坑降卒</b>：此回合楚所吃之兵不入阵亡册，故不可复生。</li>
+        <li><b>焚秦宫</b>：随机一格成焦土（九宫除外），两回合不可落子，期满复原。</li>
+        <li><b>鸿门剑舞</b>：汉楚各随机一子互换位置，九宫内不涉。</li>
+        <li><b>壁上观</b>／<b>郦生被烹</b>：两军技能停摆；后者另各退一子。</li>
+        <li><b>叔孙通制礼</b>：两回合内双方只能走位，不可吃子。</li>
+        <li><b>一饭千金</b>：汉方后方补一卒；<b>骊山赦囚</b>：随机一方补两卒。</li>
+        <li><b>素车白马</b>：随机一员倒戈，归属永久更改（将、士、临子不涉）。</li>
+        <li><b>鱼腹丹书</b>：随机一方诸卒各进一格，有子挡则不动。</li>
+        <li><b>田横五百士</b>：随机一方被吃时与攻击方同归于尽。</li>
+        <li><b>传檄而定</b>：楚方随机一子受檄——兵则归汉，余者锁锋两回合。</li>
+        <li><b>文案随场合</b>：同一典故在剧情／本地多人／远程联机中各有贴切名称与说明，效果一致。</li>
+      </ul>
+
+      <h4>六之三 · 再续典故（全表三十九条补齐）</h4>
+      <ul>
+        <li><b>分我一杯羹</b>／<b>拔旗易帜</b>：汉帅锁步免吃；或一名被吃的楚卒改旗回原处。</li>
+        <li><b>萧规曹随</b>／<b>成也萧何</b>：国士点兵可连发两次；韩信阵亡即归九宫，点兵不断。</li>
+        <li><b>汉王发丧</b>／<b>张良借箸</b>：诸侯归汉（无诸侯则汉多一手）；或窥破楚军下一步。</li>
+        <li><b>韩信点兵</b>／<b>曹参先登</b>：汉兵可进两格；汉子入楚宫后能再走一步。</li>
+        <li><b>卿子冠军</b>／<b>沐猴而冠</b>／<b>锦衣夜行</b>：楚军全军多走一格，后两者还禁退／令汉军不敢吃。</li>
+        <li><b>霸王别姬</b>／<b>无颜东渡</b>／<b>三户亡秦</b>：项羽多得一手、多走一格且不后退、吃子后连走。</li>
+        <li><b>问鼎中原</b>／<b>龙且轻敌</b>：楚车可越子吃一次；楚军多走一格但被吃同归。</li>
+        <li><b>和亲罢兵</b>／<b>指鹿为马</b>：双方各补一卒、先动者失一手；相邻敌我两子走法互换。</li>
+        <li><b>沙丘之谋</b>／<b>李左车之计</b>：随机一方多得一手；一方不补位而对方多得一手。</li>
+        <li><b>伙涉为王</b>／<b>冒顿鸣镝</b>：兵多者全军加一至两格；骑车多走一格且方向随机。</li>
+        <li><b>图穷匕见</b>：士执匕首直取敌帅，帅锁步，刺客自毁。</li>
+      </ul>
+
+      <h4>七 · 诸侯王（普通模式可开）</h4>
+      <ul>
+        <li><b>约盟</b>：贴住诸侯即可结盟，结盟后其子随盟友一方作战，颜色随盟友切换。</li>
+        <li><b>叛离</b>：连续两回合无己方子贴着，诸侯重归中立。</li>
+        <li><b>袭杀</b>：吃掉诸侯王，封印敌方专属技能一回合，自己本回合也不再发动技能。</li>
+        <li><b>藩旗锁路</b>：锁敌一子一回合；<b>诸侯缓兵</b>：布一道埋伏，抵消敌方下一次奇谋（冲锋、落卒、点兵、约盟、锁路），触发即用尽。</li>
+        <li><b>列国择主</b>：诸侯在世逾八回合，下一次约盟不费一手、不背点兵或冲锋之罚，当手仍可再走。</li>
+        <li>中立诸侯不主动攻击，只挡路、可作炮架。</li>
+      </ul>
+
+      <h4>八 · 普通模式与联机</h4>
+      <ul>
+        <li>本地双人恒为<b>上黑下红</b>；人机与联机执黑时自动翻面。</li>
+        <li><b>皮肤各看各的</b>：普通模式里棋盘皮肤纯属个人外观，互不影响；只有开启「地形」时才由房主统一棋盘与效果。</li>
+        <li><b>随机棋盘</b>：房主可选随机，每局结束再开一局时重新抽，且不会连续抽到同一张。</li>
+        <li><b>远程联机</b>：大厅分公开／私密房间；公开房间显示在人人都能看见的大厅里，可设是否允许旁观；对局内有聊天框。</li>
+        <li><b>房间规则由房主定</b>：典故开关／典故上限／诸侯／地形／迷雾统一放在「我开房」的房间设置里，客机与旁观一律跟随房主的设定（开局前下发，避免两边摆出不同棋盘或一方有诸侯一方没有）。对局中改这类设置记在下一局生效，迷雾可即时切换。</li>
+        <li>轮到哪一方，就只显示哪一方的技能按钮（剧情模式按本关势力全显）。</li>
+      </ul>
+
+      <h4>九 · 招式名录</h4>
+      <ul>
+        <li><b class="red-b">汉（红）</b>：明修栈道 · 暗度陈仓 · 国士无双 · 韩信点兵 · 大风起兮</li>
+        <li><b class="blk-b">楚（黑）</b>：破釜沉舟 · 霸王举鼎 · 拔山盖世 · 乌江渡 · 力拔山兮</li>
+        <li><b>通用杀招</b>：十面埋伏 · 双将 · 卧槽马 · 挂角马 · 马后炮 · 重炮 · 大刀剜心 · 铁门栓 · 闷宫 · 白脸将 · 车将 · 炮将</li>
+      </ul>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">走成上述局面，棋盘上会浮出招式之名。</div>
+    </div>
+    <div class="opt-row" style="justify-content:flex-end;margin-top:20px">
+      <button class="btn" id="btnCloseRules">明 白 了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 联机 ===================== -->
+<div class="overlay" id="netScreen">
+  <div class="scene-bg" aria-hidden="true">
+    <img src="assets/hero.jpg" alt="">
+    <span class="bg-embers"></span>
+  </div>
+  <div class="sheet" style="width:min(600px,100%)">
+    <h2>联 机 对 弈</h2>
+    <div class="lead">开房一条链接 · 点开即开局 · 公开房会列在大厅</div>
+    <div class="opt-row side-row">
+      <span class="lab">昵 称</span>
+      <input class="code-box nick-box" id="netNick" maxlength="10" placeholder="无名客">
+      <span class="ev-tip">显示在大厅与对局聊天里</span>
+    </div>
+
+    <div class="opt-row" style="margin-top:0">
+      <button class="chip on" id="tabLobby">大 厅</button>
+      <button class="chip" id="tabHost">我 开 房</button>
+      <button class="chip" id="tabGuest">我 入 局</button>
+    </div>
+
+    <div class="hr"></div>
+
+    <div id="lobbyPane">
+      <div class="net-lead">大厅里有正在等人的<b>公开房间</b>，点「入座」即刻开局；<b>私密房</b>不显示，用房间码或链接加入。</div>
+      <div class="lobby-head">
+        <span class="ttl">公开房间</span>
+        <span class="cnt" id="lobbyCnt">0 间</span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn ghost sm" id="btnLobbyRefresh">刷 新</button>
+      </div>
+      <div class="lobby-list" id="lobbyList"><div class="lobby-empty">正在接入大厅…</div></div>
+      <div class="opt-row"><span class="net-status" id="lobbyHint"></span></div>
+    </div>
+
+    <div id="hostPane" style="display:none">
+      <div class="net-lead">点「开房 · 复制链接」，把链接丢给对手。<br>对手一点开，双方即刻入局；公开房还会出现在大厅。</div>
+      <div class="opt-row side-row" id="sideRow">
+        <span class="lab">房主执</span>
+        <button class="chip on" data-nside="r">红 · 汉（先行）</button>
+        <button class="chip" data-nside="b">黑 · 楚（后行）</button>
+      </div>
+      <div class="opt-row side-row">
+        <span class="lab">房 间</span>
+        <button class="chip on" id="btnPubRoom">公开 · 列在大厅</button>
+        <button class="chip" id="btnPrivRoom">私密 · 仅凭链接</button>
+      </div>
+      <div class="opt-row side-row">
+        <span class="lab">旁 观</span>
+        <button class="chip" id="btnSpecOn">允许旁观</button>
+        <button class="chip on" id="btnSpecOff">不许旁观</button>
+      </div>
+      <div class="opt-row side-row">
+        <span class="lab">轮换</span>
+        <button class="chip on" id="btnRotate">轮换阵营 · 开</button>
+        <span class="ev-tip" id="rotTip">本局红、下局黑，逐局轮换</span>
+      </div>
+      <div class="hr" style="margin:12px 0 6px"></div>
+      <div class="opt-row" style="margin:0 0 6px"><span class="ev-tip" style="color:#d9c49a">房 间 规 则 · 房主设定，对手与旁观一律跟随</span></div>
+      <div class="opt-row side-row">
+        <span class="lab">典 故</span>
+        <button class="chip on" data-rset="ev" data-val="on">开启</button>
+        <button class="chip" data-rset="ev" data-val="off">关闭</button>
+        <span class="ev-tip">对局中随机降临的典故事件</span>
+      </div>
+      <div class="opt-row side-row" id="rcEvmRow">
+        <span class="lab">典故上限</span>
+        <button class="chip on" data-rset="evm" data-val="2">2 次</button>
+        <button class="chip" data-rset="evm" data-val="4">4 次</button>
+        <button class="chip" data-rset="evm" data-val="99">不限</button>
+      </div>
+      <div class="opt-row side-row">
+        <span class="lab">诸 侯</span>
+        <button class="chip on" data-rset="vas" data-val="on">有诸侯</button>
+        <button class="chip" data-rset="vas" data-val="off">无诸侯</button>
+        <span class="ev-tip">关闭后双方棋盘都不出现诸侯王</span>
+      </div>
+      <div class="opt-row side-row">
+        <span class="lab">地 形</span>
+        <button class="chip" data-rset="terr" data-val="on">开启</button>
+        <button class="chip on" data-rset="terr" data-val="off">关闭</button>
+        <span class="ev-tip">开启后取外观里选的棋盘，双方同看一张</span>
+      </div>
+      <div class="opt-row side-row">
+        <span class="lab">迷 雾</span>
+        <button class="chip" data-rset="fog" data-val="on">开启</button>
+        <button class="chip on" data-rset="fog" data-val="off">关闭</button>
+      </div>
+      <div class="opt-row side-row">
+        <span class="lab">限 时</span>
+        <button class="chip on" data-clk="on">开启</button>
+        <button class="chip" data-clk="off">关闭</button>
+        <span class="ev-tip">每回合限时，超时判负；房主设定，对手跟随</span>
+      </div>
+      <div class="opt-row side-row" id="clkSecRow">
+        <span class="lab">每 手</span>
+        <button class="chip" data-clks="60">1 分钟</button>
+        <button class="chip on" data-clks="90">1 分 30 秒</button>
+        <button class="chip" data-clks="120">2 分钟</button>
+        <button class="chip" data-clks="180">3 分钟</button>
+      </div>
+      <div class="opt-row" style="margin-top:8px">
+        <button class="btn" id="btnRoomHost">开 房 · 复制链接</button>
+        <button class="btn ghost" id="btnRoomLinkCopy">复制链接</button>
+      </div>
+      <input class="code-box code-one" id="roomLink" readonly placeholder="房间链接会出现在这里（自动复制）">
+      <div class="opt-row"><span class="net-status" id="roomStatus"></span></div>
+
+      <div class="net-alt">
+        <button class="link-toggle" id="btnAltHost">连不上？改用手动换码</button>
+        <div id="altHost" style="display:none">
+          <div class="net-step">① 生成房间码 → ② 对手回传应答码 → ③ 完成连接（你执红）</div>
+          <input class="code-box code-one" id="hostLink" readonly placeholder="房间码">
+          <div class="opt-row">
+            <button class="btn ghost" id="btnHostGen">生成房间码</button>
+            <button class="btn ghost" id="btnHostLinkCopy">复制</button>
+          </div>
+          <input class="code-box code-one" id="hostAnswer" placeholder="粘贴对手回传的应答码">
+          <div class="opt-row">
+            <button class="btn ghost" id="btnHostFinish">完成连接</button>
+            <span class="net-status" id="hostStatus"></span>
+          </div>
+          <textarea id="hostCode" style="display:none"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="guestPane" style="display:none">
+      <div class="net-lead">把对手发来的链接粘到下面（或直接点开他发的链接），点「入局」即可执黑开战。</div>
+      <input class="code-box code-one" id="roomInput" placeholder="粘贴房间链接">
+      <div class="ev-tip" id="guestCfgTip" style="display:block;line-height:1.7;margin:0 0 10px">房间规则（典故／上限／诸侯／地形／迷雾）由房主设定，入局后自动跟随。</div>
+      <div class="opt-row" style="margin-top:8px">
+        <button class="btn" id="btnRoomJoin">入 局</button>
+      </div>
+      <div class="opt-row"><span class="net-status" id="roomStatus2"></span></div>
+
+      <div class="net-alt">
+        <button class="link-toggle" id="btnAltGuest">连不上？改用手动换码</button>
+        <div id="altGuest" style="display:none">
+          <div class="net-step">① 粘贴房间码 → ② 生成应答码并回传 → ③ 等对手连上（你执黑）</div>
+          <input class="code-box code-one" id="guestOffer" placeholder="粘贴房间码">
+          <div class="opt-row">
+            <button class="btn ghost" id="btnGuestGen">生成应答码</button>
+            <button class="btn ghost" id="btnGuestCopy">复制回传码</button>
+          </div>
+          <input class="code-box code-one" id="guestLink" readonly placeholder="回传码">
+          <textarea id="guestAnswer" style="display:none"></textarea>
+          <div class="opt-row"><span class="net-status" id="guestStatus"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="opt-row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn ghost" id="btnNetBack">返 回</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 终局 ===================== -->
+<div class="overlay" id="endScreen">
+  <div class="sheet" style="width:min(520px,100%)">
+    <div class="result">
+      <div class="big" id="endBig">汉 胜</div>
+      <div class="sm" id="endSm">绝杀</div>
+      <div class="end-ach" id="endAch"></div>
+    </div>
+    <div class="opt-row" style="justify-content:center;margin-top:26px">
+      <button class="btn ghost" id="btnEndView">复 盘</button>
+      <button class="btn ghost" id="btnEndQuit">退出对局</button>
+      <button class="btn" id="btnEndAgain">再 来 一 局</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 剧情对白 ===================== -->
+<div class="overlay" id="dlgScreen">
+  <div class="dlg-wrap">
+    <div class="dlg-scene" id="dlgScene">鸿门宴 · 前 206 年</div>
+    <div class="dlg-box">
+      <div class="dlg-face" id="dlgFace">楚</div>
+      <div class="dlg-main">
+        <div class="dlg-name" id="dlgName">项羽</div>
+        <div class="dlg-text" id="dlgText"></div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <span class="dlg-tip">点击任意处继续</span>
+      <button class="btn ghost" id="btnDlgSkip">略 过</button>
+      <button class="btn" id="btnDlgNext">继 续</button>
+    </div>
+  </div>
+</div>
+
+<div class="review-bar" id="reviewBar">
+  <button class="rv-btn" id="rvFirst" title="开局">⏮</button>
+  <button class="rv-btn" id="rvPrev" title="上一步">◀</button>
+  <span class="rv-label" id="rvLabel">第 0 / 0 手</span>
+  <button class="rv-btn" id="rvNext" title="下一步">▶</button>
+  <button class="rv-btn" id="rvLast" title="终局">⏭</button>
+  <span class="rv-move" id="rvMove"></span>
+  <button class="btn ghost" id="rvClose">退出复盘</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://fastly.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+<!--JS-->
+</script>
+<audio id="bgmA" src="assets/bgm_epic.mp3" loop preload="auto"></audio>
+<audio id="chugeA" src="assets/chuge_desolate.mp3" loop preload="auto"></audio>
+<link rel="preload" as="audio" href="assets/bgm_epic.mp3">
+<link rel="preload" as="audio" href="assets/chuge_desolate.mp3">
+</body>
+</html>
