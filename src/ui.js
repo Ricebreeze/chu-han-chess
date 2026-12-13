@@ -4228,7 +4228,7 @@
 
   function countTemp(st) {
     let n = 0;
-    for (let i = 0; i < 90; i++) if (st.b[i] && st.b[i].temp) n++;
+    for (let i = 0; i < 90; i++) if (st.b[i] && st.b[i].temp && st.b[i].exp) n++;
     return n;
   }
 

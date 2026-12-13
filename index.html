@@ -1510,7 +1510,7 @@ html { scrollbar-gutter: stable; }
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.14.8</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.14.9</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1684,7 +1684,7 @@ html { scrollbar-gutter: stable; }
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.14.8</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.14.9</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -2669,12 +2669,26 @@ var Engine = (function () {
     return (st.event && st.ply < st.event.until) ? st.event : null;
   }
 
+  // 帅位免疫：本回合「不可被吃」的汉帅，既不能被吃，也不因被攻而判负
+  function kImmune(st, c) {
+    if (!st || c !== 'r') return false;
+    const ev = evActive(st);
+    if (!ev) return false;
+    return ev.id === 'fenbei' || ev.id === 'fankuai';
+  }
+
   function clearEvent(st) {
     // 焦土复原
     if (st.event && st.event.cells && Array.isArray(st.terr)) {
       for (const c of st.event.cells) if (c && c.i >= 0 && c.i < 90) st.terr[c.i] = c.old;
     }
-    for (let i = 0; i < 90; i++) if (st.b[i] && st.b[i].temp) st.b[i] = null;
+    // 事件期满：临时归队之子转正留场；「阵前约和」的借子（exp）才退场
+    for (let i = 0; i < 90; i++) {
+      const q = st.b[i];
+      if (!q || !q.temp) continue;
+      if (q.exp) st.b[i] = null;
+      else { delete q.temp; delete q.exp; }
+    }
     // 事件遗留：走法互换 / 军令增格 / 额外行动 / 刺杀 / 锁帅 / 越子吃
     st.swapMove = null; st.buff = null; st.extra = null; st.skip = null;
     st.assassin = null; st.assassinUsed = false; st.kLock = null; st.rideUsed = false;
@@ -2706,7 +2720,7 @@ var Engine = (function () {
       const j = tempSpot(st, c);
       if (j < 0) continue;
       st.dead[c][best]--;
-      st.b[j] = { t: best, c, id: st.uid++, temp: true };
+      st.b[j] = { t: best, c, id: st.uid++, temp: true, exp: true };
     }
   }
 
@@ -3124,7 +3138,8 @@ var Engine = (function () {
     // 十面埋伏：楚子不得踏入汉宫
     const landOK = (j) => !(evId === 'shimian' && color === 'b' && inPal(PX(j), PY(j), 'r'));
     // 陈平反间：楚军此手不得吃对面之子
-    const takeOK = (q) => !(evId === 'shusun' && q && q.c === enemy)
+    const takeOK = (q) => !(q && q.t === 'K' && kImmune(st, q.c))
+      && !(evId === 'shusun' && q && q.c === enemy)
       && !(evId === 'fanjian' && color === 'b' && q && q.c === enemy)
       && !(evId === 'jinyi' && color === 'r' && q && q.c === 'b');     // 锦衣夜行：汉军不得吃楚子
     const underWater = j => !!(R && R.water && ((j / 9) | 0) >= (R.water.y || 5) && ((j / 9) | 0) <= 5);
@@ -3138,8 +3153,7 @@ var Engine = (function () {
       if (q.c === enemy || q.t === 'V') {
         // 萧何馈饷：红士此回合不可被吃
         if (evId === 'xiaohe' && q.c === 'r' && q.t === 'A') return false;
-        if (evId === 'fankuai' && q.c === 'r' && q.t === 'K') return false;   // 樊哙闯帐：汉帅免吃
-        if (evId === 'fenbei' && q.c === 'r' && q.t === 'K') return false;    // 分我一杯羹：汉帅免吃
+        if (q.t === 'K' && kImmune(st, q.c)) return false;   // 分我一杯羹／樊哙闯帐：汉帅免吃
         if (!takeOK(q)) return false;
         return true;
       }
@@ -3154,6 +3168,8 @@ var Engine = (function () {
       if (underWater(i)) continue;   // 濮阳决水：水中的子不得移动
       // 固陵挫汉：招贤归来之子此回合不得动
       if (evId === 'guling' && p.reborn) continue;
+      // 约法三章／江东子弟：归队之子本回合不得动
+      if (p.temp && (evId === 'yuefa' || evId === 'jiangdong')) continue;
       // 彭城狂飙：只许择定之子再动
       if (st.dbl && st.dbl.c === color && p.id !== st.dbl.id && !opts.ignoreDbl) continue;
       // 藩旗锁路：被锁之子一回合不可动
@@ -4624,15 +4640,19 @@ var Engine = (function () {
     const color = st.turn;
     const raw = genMoves(st, color, opts);
     const res = [];
+    // 分我一杯羹：汉帅锁步免吃，此回合红方不必应将军，也不会被判绝杀
+    const evNow = evActive(st);
+    const safe = !!(evNow && evNow.id === 'fenbei' && color === 'r');
     for (const mv of raw) {
       if (mv.kind === 'mass' || mv.kind === 'spawn' || mv.kind === 'zhuhou' || mv.kind === 'feixin') {
         const s2 = apply(st, mv).state;
         const kk2 = findK(s2, color);
-        if (kk2 < 0 || !attacked(s2, kk2, opp(color))) res.push(mv);
+        if (safe || kk2 < 0 || !attacked(s2, kk2, opp(color))) res.push(mv);
         continue;
       }
       const s2 = apply(st, mv).state;
       const kk = findK(s2, color);
+      if (safe) { res.push(mv); continue; }
       if (kk < 0) { res.push(mv); continue; }
       if (!attacked(s2, kk, opp(color))) res.push(mv);
     }
@@ -10867,7 +10887,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
 
   function countTemp(st) {
     let n = 0;
-    for (let i = 0; i < 90; i++) if (st.b[i] && st.b[i].temp) n++;
+    for (let i = 0; i < 90; i++) if (st.b[i] && st.b[i].temp && st.b[i].exp) n++;
     return n;
   }
 
