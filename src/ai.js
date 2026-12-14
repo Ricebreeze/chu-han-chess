@@ -65,10 +65,12 @@ var AI = (function () {
       if (p.c === gsW && p.t === 'A') rA++;
     }
 
-    // 国士无双：韩信在，则阵亡之子皆为后备军
-    if (rA > 0) {
+    // 国士无双：韩信在，则阵亡之子皆为后备军（剧情多多益善只点汉兵）
+    const stgGs = !!(st.rules && typeof st.rules.guoshi === 'string' && st.rules.guoshi);
+    if (rA > 0 || stgGs) {
       score += 150 * gsSign;
-      for (const t of ['R', 'N', 'C', 'B', 'P']) {
+      const backTypes = stgGs ? ['P'] : ['R', 'N', 'C', 'B', 'P'];
+      for (const t of backTypes) {
         const d = (st.dead[gsW] && st.dead[gsW][t]) || 0;
         if (d > 0) score += gsSign * V[t] * 0.45 * Math.min(d, 2);
       }

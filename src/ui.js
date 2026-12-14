@@ -3427,7 +3427,7 @@
 
     // 技能
     if (has('flying')) return { name: '白脸将', sub: '照面直取', tone: 'black' };
-    if (has('copy')) return { name: skNameOf('copy', color) || '韩信点兵', sub: (G.mode === 'stage' ? '召亡归队 · 册空补卒' : '亡子归位 · 多多益善'), tone: 'red' };
+    if (has('copy')) return { name: skNameOf('copy', color) || '韩信点兵', sub: (G.mode === 'stage' ? '只点汉兵 · 册空补卒' : '亡子归位 · 国士无双'), tone: 'red' };
     if (has('mass')) return { name: skNameOf('mass', color) || '破釜沉舟', sub: facOf(color) + '卒齐进', tone: 'black' };
     if (has('spawn')) return { name: skNameOf('spawn', color) || '乌江渡', sub: facOf(color) + ' · 底线落一卒', tone: 'black' };
     if (has('teleport')) return { name: '霸王举鼎', sub: '九宫之内，任意腾挪', tone: 'black' };
@@ -3562,7 +3562,7 @@
       }
       if (e.type === 'gsdry') {
         const p = posOf(e.at);
-        floatText(p.x, p.y - CELL * .35, '点兵 · 无亡子', 'rgba(230,205,150,.85)', .95, dl + 200);
+        floatText(p.x, p.y - CELL * .35, '点兵 · 无子可点', 'rgba(230,205,150,.85)', .95, dl + 200);
       }
       if (e.type === 'spawn') {
         const p = posOf(e.at);
@@ -4804,7 +4804,7 @@
         s: stgCopy ? (adv ? '帅前独士 · 吃子即点兵' : '士已阵亡 · 点兵仍继')
                    : (adv ? '帅前独士，韩信在阵' : '士已阵亡 · 谋断') },
       { ic: '兵', b: '韩信点兵',
-        s: stgCopy ? (deadRed ? '召回亡子 · 册空补兵（存 ' + deadRed + '）' : '吃子即补一兵')
+        s: stgCopy ? (deadRed ? '只召汉兵 · 册空补兵（存 ' + deadRed + '）' : '吃子即补一兵')
                    : (adv ? (deadRed ? '可复生亡子 ' + deadRed + ' 枚' : '吃子可复生同类亡子') : '国士已亡，无法复生') }
     ];
     const chuSkills = [

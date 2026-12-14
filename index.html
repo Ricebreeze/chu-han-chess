@@ -1510,7 +1510,7 @@ html { scrollbar-gutter: stable; }
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.17.0</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.17.1</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1683,7 +1683,7 @@ html { scrollbar-gutter: stable; }
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.17.0</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.17.1</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -1941,7 +1941,7 @@ html { scrollbar-gutter: stable; }
         <li>走子、吃子、将军、应将、困毙、照面（白脸将）皆依中国象棋常例；以下只列<b>常棋没有</b>的东西。</li>
         <li><b class="red-b">汉之韩信只此一枚</b>：汉方的士永远只有一枚（韩信），固定立在帅正前方一路；其余势力的士照常成对居九宫。</li>
         <li><b class="red-b">国士无双（汉·被动）</b>：韩信在阵时，汉方除士、帅以外的任何子吃子后，己方一枚阵亡之子复生于吃子者吃子前的位置。上限为常例满编（车马炮相各 2、兵 5），士不复生。</li>
-        <li><b class="red-b">多多益善（剧情专属 · 国士无双在剧本中的别名）</b>：剧本里这项国策改称「多多益善」，比普通局更宽——吃子时先召回<b>同类型</b>亡子；无同类则召阵亡册中价值最高的一员；阵亡册全空，则直接点出一名<b>汉兵</b>（兵已满五枚就不再点）。士、帅吃子不发；士阵亡后点兵照旧不断。</li>
+        <li><b class="red-b">多多益善（剧情专属 · 国士无双在剧本中的别名）</b>：剧本里这项国策改称「多多益善」，但只点<b>汉兵</b>——吃子后在吃子者原位补回一枚兵：阵亡册中有汉兵则从册中召回；册中已无兵，就直接点出一名新兵（兵已满五枚便不再点）。车、马、炮、相一概不招；士、帅吃子不发；士阵亡后点兵照旧不断。</li>
         <li><b class="blk-b">霸王走法（楚·被动）</b>：项羽在九宫内只走直线，出宫后可斜走一格；斜走后本回合歇一手。项羽绝不能像普通将那样在九宫格里随意斜挪。</li>
         <li><b class="blk-b">自吃开路（楚·被动）</b>：项羽可吃掉自己的一枚子来腾位突进。</li>
         <li>所有技能按钮都<b>点第二下取消</b>（与「推演」一致），不会因为误点而白白耗掉一次军令。</li>
@@ -4370,28 +4370,20 @@ var Engine = (function () {
     // 点数对象：普通局只收同类亡子；剧情里「国士无双」另开多多益善——
     // 无同类则取阵亡册中价值最高者；册中全空则就地点出同类一员（仍在满编之内）
     const kjBan = !!(evn && evn.id === 'kengjiang');        // 坑降卒：此回合汉兵不入册，也不可被点出
-    let gt = (kjBan && mover.t === 'P') ? null : mover.t, conjure = false;
-    if (!gt || (st.dead[gs][gt] || 0) <= 0) {
-      if (!stageGs) return;                                // 普通局：无同类阵亡者，点兵不发
-      gt = null;
-      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
-        if (kjBan && tt === 'P') continue;
-        if ((st.dead[gs][tt] || 0) <= 0) continue;
-        const c2 = MAXCNT[gs][tt];
-        if (c2 == null) continue;
-        if (count(st, gs, tt) + 1 > c2) continue;
-        gt = tt; break;
-      }
-      if (!gt) {                                           // 册中无子：就地点兵
-        const trys = kjBan ? [] : ['P'];   // 册中无子时只点兵；坑降卒期间连兵也点不出
-        for (const tt of trys) {
-          const c3 = MAXCNT[gs][tt];
-          if (c3 == null) continue;
-          if (count(st, gs, tt) + 1 > c3) continue;
-          gt = tt; conjure = true; break;
+    let gt = null, conjure = false;
+    if (stageGs) {
+      // 多多益善（剧情）：只点汉兵——车马炮相一概不招，册空就地点一卒
+      if (!kjBan) {
+        if ((st.dead[gs]['P'] || 0) > 0) gt = 'P';
+        else {
+          const c3 = MAXCNT[gs]['P'];
+          if (c3 != null && count(st, gs, 'P') + 1 <= c3) { gt = 'P'; conjure = true; }
         }
-        if (!gt) { ev.push({ type: 'gsdry', at: moverFrom }); return; }
       }
+      if (!gt) { ev.push({ type: 'gsdry', at: moverFrom }); return; }
+    } else {
+      gt = (kjBan && mover.t === 'P') ? null : mover.t;
+      if (!gt || (st.dead[gs][gt] || 0) <= 0) return;      // 普通局：无同类阵亡者，点兵不发
     }
     const capT = MAXCNT[gs][gt];
     if (capT == null) return;                              // 非常规兵种（游骑等）不参与点兵
@@ -4408,14 +4400,21 @@ var Engine = (function () {
     // 萧规曹随：本回合点兵可再发一次
     if (evActive(st) && evActive(st).id === 'xiaogui' && !st.gsTwice) {
       st.gsTwice = true;
-      let t2 = null;
-      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
-        if ((st.dead[gs][tt] || 0) <= 0) continue;
-        if (!t2 || EV_VAL[tt] > EV_VAL[t2]) t2 = tt;
+      let t2 = null, t2c = false;
+      if (stageGs) {                                   // 剧情多多益善：第二次也只点汉兵
+        if ((st.dead[gs]['P'] || 0) > 0) t2 = 'P';
+        else if (MAXCNT[gs]['P'] != null && count(st, gs, 'P') + 1 <= MAXCNT[gs]['P']) {
+          t2 = 'P'; t2c = true;
+        }
+      } else {
+        for (const tt of ['R', 'N', 'C', 'B', 'P']) {
+          if ((st.dead[gs][tt] || 0) <= 0) continue;
+          if (!t2 || EV_VAL[tt] > EV_VAL[t2]) t2 = tt;
+        }
       }
       const j2 = tempSpot(st, gs);
       if (t2 && j2 >= 0) {
-        st.dead[gs][t2]--;
+        if (!t2c) st.dead[gs][t2]--;
         st.b[j2] = { t: t2, c: gs, id: st.uid++, reborn: true };
         ev.push({ type: 'copy', t: t2, at: j2 });
       }
@@ -4928,10 +4927,12 @@ var AI = (function () {
       if (p.c === gsW && p.t === 'A') rA++;
     }
 
-    // 国士无双：韩信在，则阵亡之子皆为后备军
-    if (rA > 0) {
+    // 国士无双：韩信在，则阵亡之子皆为后备军（剧情多多益善只点汉兵）
+    const stgGs = !!(st.rules && typeof st.rules.guoshi === 'string' && st.rules.guoshi);
+    if (rA > 0 || stgGs) {
       score += 150 * gsSign;
-      for (const t of ['R', 'N', 'C', 'B', 'P']) {
+      const backTypes = stgGs ? ['P'] : ['R', 'N', 'C', 'B', 'P'];
+      for (const t of backTypes) {
         const d = (st.dead[gsW] && st.dead[gsW][t]) || 0;
         if (d > 0) score += gsSign * V[t] * 0.45 * Math.min(d, 2);
       }
@@ -10853,7 +10854,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
 
     // 技能
     if (has('flying')) return { name: '白脸将', sub: '照面直取', tone: 'black' };
-    if (has('copy')) return { name: skNameOf('copy', color) || '韩信点兵', sub: (G.mode === 'stage' ? '召亡归队 · 册空补卒' : '亡子归位 · 多多益善'), tone: 'red' };
+    if (has('copy')) return { name: skNameOf('copy', color) || '韩信点兵', sub: (G.mode === 'stage' ? '只点汉兵 · 册空补卒' : '亡子归位 · 国士无双'), tone: 'red' };
     if (has('mass')) return { name: skNameOf('mass', color) || '破釜沉舟', sub: facOf(color) + '卒齐进', tone: 'black' };
     if (has('spawn')) return { name: skNameOf('spawn', color) || '乌江渡', sub: facOf(color) + ' · 底线落一卒', tone: 'black' };
     if (has('teleport')) return { name: '霸王举鼎', sub: '九宫之内，任意腾挪', tone: 'black' };
@@ -10988,7 +10989,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
       }
       if (e.type === 'gsdry') {
         const p = posOf(e.at);
-        floatText(p.x, p.y - CELL * .35, '点兵 · 无亡子', 'rgba(230,205,150,.85)', .95, dl + 200);
+        floatText(p.x, p.y - CELL * .35, '点兵 · 无子可点', 'rgba(230,205,150,.85)', .95, dl + 200);
       }
       if (e.type === 'spawn') {
         const p = posOf(e.at);
@@ -12230,7 +12231,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
         s: stgCopy ? (adv ? '帅前独士 · 吃子即点兵' : '士已阵亡 · 点兵仍继')
                    : (adv ? '帅前独士，韩信在阵' : '士已阵亡 · 谋断') },
       { ic: '兵', b: '韩信点兵',
-        s: stgCopy ? (deadRed ? '召回亡子 · 册空补兵（存 ' + deadRed + '）' : '吃子即补一兵')
+        s: stgCopy ? (deadRed ? '只召汉兵 · 册空补兵（存 ' + deadRed + '）' : '吃子即补一兵')
                    : (adv ? (deadRed ? '可复生亡子 ' + deadRed + ' 枚' : '吃子可复生同类亡子') : '国士已亡，无法复生') }
     ];
     const chuSkills = [

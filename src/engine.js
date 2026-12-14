@@ -2067,28 +2067,20 @@ var Engine = (function () {
     // 点数对象：普通局只收同类亡子；剧情里「国士无双」另开多多益善——
     // 无同类则取阵亡册中价值最高者；册中全空则就地点出同类一员（仍在满编之内）
     const kjBan = !!(evn && evn.id === 'kengjiang');        // 坑降卒：此回合汉兵不入册，也不可被点出
-    let gt = (kjBan && mover.t === 'P') ? null : mover.t, conjure = false;
-    if (!gt || (st.dead[gs][gt] || 0) <= 0) {
-      if (!stageGs) return;                                // 普通局：无同类阵亡者，点兵不发
-      gt = null;
-      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
-        if (kjBan && tt === 'P') continue;
-        if ((st.dead[gs][tt] || 0) <= 0) continue;
-        const c2 = MAXCNT[gs][tt];
-        if (c2 == null) continue;
-        if (count(st, gs, tt) + 1 > c2) continue;
-        gt = tt; break;
-      }
-      if (!gt) {                                           // 册中无子：就地点兵
-        const trys = kjBan ? [] : ['P'];   // 册中无子时只点兵；坑降卒期间连兵也点不出
-        for (const tt of trys) {
-          const c3 = MAXCNT[gs][tt];
-          if (c3 == null) continue;
-          if (count(st, gs, tt) + 1 > c3) continue;
-          gt = tt; conjure = true; break;
+    let gt = null, conjure = false;
+    if (stageGs) {
+      // 多多益善（剧情）：只点汉兵——车马炮相一概不招，册空就地点一卒
+      if (!kjBan) {
+        if ((st.dead[gs]['P'] || 0) > 0) gt = 'P';
+        else {
+          const c3 = MAXCNT[gs]['P'];
+          if (c3 != null && count(st, gs, 'P') + 1 <= c3) { gt = 'P'; conjure = true; }
         }
-        if (!gt) { ev.push({ type: 'gsdry', at: moverFrom }); return; }
       }
+      if (!gt) { ev.push({ type: 'gsdry', at: moverFrom }); return; }
+    } else {
+      gt = (kjBan && mover.t === 'P') ? null : mover.t;
+      if (!gt || (st.dead[gs][gt] || 0) <= 0) return;      // 普通局：无同类阵亡者，点兵不发
     }
     const capT = MAXCNT[gs][gt];
     if (capT == null) return;                              // 非常规兵种（游骑等）不参与点兵
@@ -2105,14 +2097,21 @@ var Engine = (function () {
     // 萧规曹随：本回合点兵可再发一次
     if (evActive(st) && evActive(st).id === 'xiaogui' && !st.gsTwice) {
       st.gsTwice = true;
-      let t2 = null;
-      for (const tt of ['R', 'N', 'C', 'B', 'P']) {
-        if ((st.dead[gs][tt] || 0) <= 0) continue;
-        if (!t2 || EV_VAL[tt] > EV_VAL[t2]) t2 = tt;
+      let t2 = null, t2c = false;
+      if (stageGs) {                                   // 剧情多多益善：第二次也只点汉兵
+        if ((st.dead[gs]['P'] || 0) > 0) t2 = 'P';
+        else if (MAXCNT[gs]['P'] != null && count(st, gs, 'P') + 1 <= MAXCNT[gs]['P']) {
+          t2 = 'P'; t2c = true;
+        }
+      } else {
+        for (const tt of ['R', 'N', 'C', 'B', 'P']) {
+          if ((st.dead[gs][tt] || 0) <= 0) continue;
+          if (!t2 || EV_VAL[tt] > EV_VAL[t2]) t2 = tt;
+        }
       }
       const j2 = tempSpot(st, gs);
       if (t2 && j2 >= 0) {
-        st.dead[gs][t2]--;
+        if (!t2c) st.dead[gs][t2]--;
         st.b[j2] = { t: t2, c: gs, id: st.uid++, reborn: true };
         ev.push({ type: 'copy', t: t2, at: j2 });
       }
