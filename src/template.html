@@ -15,7 +15,7 @@
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.18.0</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.19.0</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -27,11 +27,10 @@
 <main class="stage">
   <section class="board-col">
     <div class="turnbar" id="turnbar">
-      <span class="dot"></span>
-      <span class="who" id="turnWho">红方 · 刘邦</span>
-      <span class="hint" id="turnHint">行棋中</span>
-      <span class="spacer" style="flex:1"></span>
-      <span class="hint" id="turnMode">人机对战</span>
+      <div class="pchip r" id="pchipR"><i class="av" id="avR">汉</i><b id="turnWhoR">刘邦</b></div>
+      <div class="vs"><span class="dot"></span><span class="hint" id="turnHint">行棋中</span><span class="sep">·</span><span class="hint mtxt" id="turnMode">人机对战</span></div>
+      <div class="pchip b" id="pchipB"><b id="turnWhoB">项羽</b><i class="av" id="avB">楚</i></div>
+      <span class="who" id="turnWho" style="display:none">红方 · 刘邦</span>
     </div>
 
     <div class="eventbar" id="eventbar">
@@ -39,6 +38,22 @@
       <span class="nm" id="evName"></span>
       <span class="ds" id="evDesc"></span>
       <span class="cd" id="evCd"></span>
+    </div>
+
+    <div class="board-frame">
+      <div class="simbar" id="simBar">
+        <span class="sim-tag">演策</span>
+        <span class="sim-tip" id="simTip">推演中 · 不改变真实棋局</span>
+        <button id="btnSimUndo">悔一步</button>
+        <button id="btnSimReset">重置</button>
+        <button id="btnSimExit">退出推演</button>
+      </div>
+      <canvas id="board"></canvas>
+      <div class="banner" id="banner">
+        <div class="nm" id="bannerName"></div>
+        <div class="line"></div>
+        <div class="sub" id="bannerSub"></div>
+      </div>
     </div>
 
     <div class="skill-slot" id="skillSlot">
@@ -62,22 +77,6 @@
         <button id="btnAlly">约盟 · 合纵连横</button>
         <button id="btnLock">藩旗锁路</button>
         <button id="btnShield">诸侯缓兵</button>
-      </div>
-    </div>
-
-    <div class="board-frame">
-      <div class="simbar" id="simBar">
-        <span class="sim-tag">演策</span>
-        <span class="sim-tip" id="simTip">推演中 · 不改变真实棋局</span>
-        <button id="btnSimUndo">悔一步</button>
-        <button id="btnSimReset">重置</button>
-        <button id="btnSimExit">退出推演</button>
-      </div>
-      <canvas id="board"></canvas>
-      <div class="banner" id="banner">
-        <div class="nm" id="bannerName"></div>
-        <div class="line"></div>
-        <div class="sub" id="bannerSub"></div>
       </div>
     </div>
 
@@ -188,7 +187,7 @@
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.18.0</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.19.0</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>

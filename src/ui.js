@@ -1734,38 +1734,39 @@
   /* 立体棋盘：整块木板受光、四边倒角、下方落影（纯观感） */
   function paintPlate3D(c, S) {
     const light = S.pc === 'ivory';
+    // 单侧光源：左上受光、右下转暗，把整块板从背景里「抬」起来
+    const l = c.createLinearGradient(0, 0, W * .6, H);
+    l.addColorStop(0, 'rgba(255,246,220,' + (light ? .13 : .09) + ')');
+    l.addColorStop(.42, 'rgba(255,240,208,0)');
+    l.addColorStop(1, 'rgba(16,8,2,' + (light ? .1 : .18) + ')');
+    c.fillStyle = l; c.fillRect(0, 0, W, H);
+
+    // 板面内阴影：四边向内渐暗，像嵌在厚木框里的盘面
+    const e = Math.max(4, CELL * .34);
+    const mk = (x0, y0, x1, y1, a) => {
+      const g = c.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(0,0,0,' + a + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      return g;
+    };
+    const aTop = light ? .14 : .22, aSide = light ? .16 : .26, aBot = light ? .2 : .32;
+    c.fillStyle = mk(0, 0, 0, e, aTop);      c.fillRect(0, 0, W, e);
+    c.fillStyle = mk(0, H, 0, H - e, aBot);  c.fillRect(0, H - e, W, e);
+    c.fillStyle = mk(0, 0, e, 0, aSide);     c.fillRect(0, 0, e, H);
+    c.fillStyle = mk(W, 0, W - e, 0, aSide); c.fillRect(W - e, 0, e, H);
+
+    // 倒角反光：左上一道细亮边，右下压一道暗边
     c.save();
-    // 自上方受光、向下方转暗
-    const lg = c.createLinearGradient(0, 0, 0, H);
-    lg.addColorStop(0, 'rgba(255,242,206,' + (light ? .12 : .07) + ')');
-    lg.addColorStop(.45, 'rgba(255,240,210,0)');
-    lg.addColorStop(1, 'rgba(24,10,2,' + (light ? .10 : .20) + ')');
-    c.fillStyle = lg; c.fillRect(0, 0, W, H);
-    // 四边倒角：上左受光，下右转暗
-    const e = Math.max(2, CELL * .1);
-    const eg = c.createLinearGradient(0, 0, 0, e * 2.2);
-    eg.addColorStop(0, 'rgba(255,248,226,' + (light ? .34 : .2) + ')');
-    eg.addColorStop(1, 'rgba(255,248,226,0)');
-    c.fillStyle = eg; c.fillRect(0, 0, W, e * 2.2);
-    const eg2 = c.createLinearGradient(0, H - e * 2.6, 0, H);
-    eg2.addColorStop(0, 'rgba(0,0,0,0)');
-    eg2.addColorStop(1, 'rgba(0,0,0,' + (light ? .3 : .46) + ')');
-    c.fillStyle = eg2; c.fillRect(0, H - e * 2.6, W, e * 2.6);
-    const eg3 = c.createLinearGradient(0, 0, e * 1.8, 0);
-    eg3.addColorStop(0, 'rgba(255,248,226,' + (light ? .18 : .12) + ')');
-    eg3.addColorStop(1, 'rgba(255,248,226,0)');
-    c.fillStyle = eg3; c.fillRect(0, 0, e * 1.8, H);
-    const eg4 = c.createLinearGradient(W - e * 2.2, 0, W, 0);
-    eg4.addColorStop(0, 'rgba(0,0,0,0)');
-    eg4.addColorStop(1, 'rgba(0,0,0,' + (light ? .2 : .34) + ')');
-    c.fillStyle = eg4; c.fillRect(W - e * 2.2, 0, e * 2.2, H);
-    // 面板暗角
-    const vg = c.createRadialGradient(W * .5, H * .46, H * .2, W * .5, H * .5, H * .86);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,' + (light ? .2 : .3) + ')');
-    c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    c.lineWidth = Math.max(1, CELL * .045);
+    c.strokeStyle = 'rgba(255,248,226,' + (light ? .5 : .3) + ')';
+    c.beginPath(); c.moveTo(0, 1); c.lineTo(W, 1); c.stroke();
+    c.beginPath(); c.moveTo(1, 0); c.lineTo(1, H); c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,' + (light ? .22 : .4) + ')';
+    c.beginPath(); c.moveTo(0, H - 1); c.lineTo(W, H - 1); c.stroke();
+    c.beginPath(); c.moveTo(W - 1, 0); c.lineTo(W - 1, H); c.stroke();
     c.restore();
   }
+
   function paintEarth(c) {
     c.save();
     // 夯土层横纹
@@ -2223,7 +2224,7 @@
   function drawPieceAt(cx, cy, p, opt) {
     opt = opt || {};
     const isBk = p.c === 'b' && p.t === 'K';
-    const r = CELL * .425 * (opt.scale || 1) * (isBk ? 1.17 : 1);
+    const r = CELL * (G.p3d ? .405 : .425) * (opt.scale || 1) * (isBk ? 1.17 : 1);
     const alpha = opt.alpha == null ? 1 : opt.alpha;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -2242,14 +2243,14 @@
     }
 
     // 立体（3D）：棋子有厚度，先落一层侧壁与投影
-    const TH = G.p3d ? r * .26 : 0;
+    const TH = G.p3d ? r * .52 : 0;
 
     // 阴影
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.72)';
-    ctx.shadowBlur = r * (G.p3d ? .55 : .45);
-    ctx.shadowOffsetY = r * (G.p3d ? .22 : .16);
-    ctx.beginPath(); ctx.ellipse(0, TH, r, r * (G.p3d ? .98 : 1), 0, 0, 7);
+    ctx.shadowColor = 'rgba(0,0,0,' + (G.p3d ? .6 : .34) + ')';
+    ctx.shadowBlur = r * (G.p3d ? .56 : .2);
+    ctx.shadowOffsetY = r * (G.p3d ? .3 : .05);
+    ctx.beginPath(); ctx.ellipse(0, TH * .92, r * .99, r * (G.p3d ? .96 : 1), 0, 0, 7);
     ctx.fillStyle = skin().pc === 'ivory' ? '#c8b28a' : '#1a1c24';
     ctx.fill();
     ctx.restore();
@@ -2302,15 +2303,28 @@
       side: darkWood ? '#2b1a0c' : (dk ? '#4a3016' : '#8a5f31'),
       side2: darkWood ? '#0f0804' : (dk ? '#1d1207' : '#57391a')
     };
+    // 侧壁与盘面同色系（避免出现一圈「黑饼」）
+    wo.side = shade(wo.g1, -.14);
+    wo.side2 = shade(wo.g2, -.2);
     // 字色：默认取势力墨色，与木底对比不足时改浅刻米白／深刻焦墨
     const inkCol = (p.t === 'V') ? pk.ink
       : (contrastOf(pk.ink, wo.g1) >= 2.9 ? pk.ink : (lum(wo.g1) > .42 ? '#3a1e10' : '#fff4df'));
     // 侧壁（厚度）
     if (TH) {
-      const sgd = ctx.createLinearGradient(0, 0, 0, TH + r);
-      sgd.addColorStop(0, wo.side); sgd.addColorStop(1, wo.side2);
-      ctx.beginPath(); ctx.ellipse(0, TH, r, r, 0, 0, 7);
+      const sgd = ctx.createLinearGradient(0, 0, 0, TH + r * .5);
+      sgd.addColorStop(0, shade(wo.side, .10));
+      sgd.addColorStop(.45, wo.side);
+      sgd.addColorStop(1, wo.side2);
+      // 柱面：上下同宽的两条竖边 + 下半椭圆
+      ctx.beginPath();
+      ctx.moveTo(-r, 0); ctx.lineTo(-r, TH);
+      ctx.ellipse(0, TH, r, r, 0, Math.PI, 0, true);
+      ctx.lineTo(r, 0);
+      ctx.closePath();
       ctx.fillStyle = sgd; ctx.fill();
+      // 底沿一道暗线，强化「落地」
+      ctx.beginPath(); ctx.ellipse(0, TH, r * .995, r * .995, 0, 0, Math.PI, false);
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = Math.max(.8, r * .05); ctx.stroke();
     }
 
     const grd = ctx.createRadialGradient(-r * .3, -r * .38, r * .1, 0, 0, r * 1.05);
@@ -2353,14 +2367,15 @@
     ctx.save();
     const dsc = lum(wo.g1) < .3;                       // 深色木（乌木／玄漆）要收敛受光，否则会被照成土黄
     ctx.beginPath(); ctx.arc(0, 0, r * .94, Math.PI * 1.08, Math.PI * 1.92);
-    ctx.strokeStyle = 'rgba(255,250,232,' + (dsc ? .26 : (dk ? .22 : .42)) + ')';
-    ctx.lineWidth = r * .07; ctx.stroke();
+    const hi = G.p3d ? 1 : .34;
+    ctx.strokeStyle = 'rgba(255,250,232,' + ((dsc ? .26 : (dk ? .22 : .42)) * hi).toFixed(3) + ')';
+    ctx.lineWidth = r * (G.p3d ? .07 : .045); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, 0, r * .94, Math.PI * .08, Math.PI * .92);
-    ctx.strokeStyle = 'rgba(56,30,10,' + (dsc ? .55 : (dk ? .5 : .26)) + ')';
-    ctx.lineWidth = r * .07; ctx.stroke();
+    ctx.strokeStyle = 'rgba(56,30,10,' + ((dsc ? .55 : (dk ? .5 : .26)) * (G.p3d ? 1 : .45)).toFixed(3) + ')';
+    ctx.lineWidth = r * (G.p3d ? .07 : .045); ctx.stroke();
     // 漆面柔光（左上）
     const sg = ctx.createRadialGradient(-r * .34, -r * .42, r * .02, -r * .34, -r * .42, r * .82);
-    sg.addColorStop(0, 'rgba(255,252,240,' + (dsc ? .1 : (dk ? .16 : .26)) + ')');
+    sg.addColorStop(0, 'rgba(255,252,240,' + (dsc ? .1 : (dk ? .16 : .26)) * (G.p3d ? 1 : .5) + ')');
     sg.addColorStop(.55, 'rgba(255,250,235,.05)');
     sg.addColorStop(1, 'rgba(255,250,235,0)');
     ctx.beginPath(); ctx.arc(0, 0, r * .96, 0, 7); ctx.fillStyle = sg; ctx.fill();
@@ -2960,7 +2975,7 @@
     const availW = Math.max(240, col.clientWidth - 22);
     // 高度只取「画布在文档中的固定上沿」，用 offsetTop 链，不受滚动与自身尺寸影响
     const docTop = offsetTopOf(cv);
-    const availH = Math.max(300, window.innerHeight - docTop - 34);
+    const availH = Math.max(300, window.innerHeight - docTop - 96 - (G.p3d ? 62 : 0));
     DPR = Math.min(2, window.devicePixelRatio || 1);
     // 取整数像素，杜绝亚像素级来回重排
     let cell = Math.floor(Math.max(22, Math.min(availW / 9.24, availH / 10.24, 72)));
@@ -4677,11 +4692,21 @@
       bf.classList.toggle('turn-black', t === 'b' && !G.over);
     }
     const FR = G.stage ? G.stage.fr : null;
-    $('turnWho').textContent = G.spectator
+    const strip = (n) => String(n || '').replace(/^\s*[^·]{1,4}·\s*/, '');
+    const nameR = FR ? strip(FR.r.n) : '刘邦', nameB = FR ? strip(FR.b.n) : '项羽';
+    const nR = $('turnWhoR'), nB = $('turnWhoB');
+    if (nR) nR.textContent = nameR;
+    if (nB) nB.textContent = nameB;
+    const avR = $('avR'), avB = $('avB');
+    if (avR) avR.textContent = (FR && FR.r.s) ? FR.r.s.charAt(0) : '汉';
+    if (avB) avB.textContent = (FR && FR.b.s) ? FR.b.s.charAt(0) : '楚';
+    const cr = $('pchipR'), cb = $('pchipB');
+    if (cr) cr.classList.toggle('act', !G.over && t === 'r');
+    if (cb) cb.classList.toggle('act', !G.over && t === 'b');
+    const tw0 = $('turnWho');
+    if (tw0) tw0.textContent = G.spectator
       ? ((t === 'r' ? '红方行棋' : '黑方行棋') + ' · 旁观')
-      : (FR
-        ? (t === 'r' ? '红 · ' + FR.r.n : '黑 · ' + FR.b.n)
-        : (t === 'r' ? '红方 · 刘邦' : '黑方 · 项羽'));
+      : (t === 'r' ? '红方 · ' + nameR : '黑方 · ' + nameB);
     const tw1 = $('turnMode'); if (tw1 && G.spectator) tw1.textContent = '联机 · 旁观';
     const pRT = $('pRTitle'), pBT = $('pBTitle');
     const shortN = function (c) {

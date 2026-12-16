@@ -1570,18 +1570,24 @@ body::before {
 canvas#board { border-radius: 8px; }
 /* 立体模式：棋盘像一块厚木，前沿露边 */
 body[data-d3="1"] .board-frame {
-  padding: 10px 10px 20px;
-  border-radius: 16px;
-  background: linear-gradient(158deg, rgba(238, 208, 154, .2), rgba(238, 208, 154, .05) 40%, rgba(0, 0, 0, .5));
+  padding: 12px 12px 28px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(122, 86, 48, .55), rgba(58, 40, 22, .9) 62%, rgba(28, 18, 10, .96)),
+    linear-gradient(158deg, rgba(238, 208, 154, .22), rgba(0, 0, 0, .4));
   box-shadow:
-    0 40px 84px -30px rgba(0, 0, 0, 1),
-    0 18px 34px -22px rgba(0, 0, 0, .95),
-    0 2px 0 rgba(255, 246, 220, .08) inset,
-    0 0 0 1px rgba(240, 214, 160, .18) inset,
-    0 -12px 22px -16px rgba(0, 0, 0, .9) inset;
+    0 46px 92px -34px rgba(0, 0, 0, 1),
+    0 20px 38px -24px rgba(0, 0, 0, .95),
+    0 2px 0 rgba(255, 246, 220, .18) inset,
+    0 0 0 1px rgba(240, 214, 160, .2) inset,
+    0 -34px 40px -26px rgba(0, 0, 0, .92) inset;
 }
 body[data-d3="1"] canvas#board {
-  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .95), 0 -1px 0 rgba(255, 244, 210, .1);
+  border-radius: 10px;
+  box-shadow:
+    0 22px 40px -20px rgba(0, 0, 0, .98),
+    0 0 0 1px rgba(0, 0, 0, .55),
+    0 1px 0 rgba(255, 246, 216, .16) inset;
 }
 
 /* 侧栏卡片 */
@@ -1605,3 +1611,149 @@ body[data-d3="1"] canvas#board {
 
 /* 弹层：更柔的暗角与投影 */
 .overlay { backdrop-filter: blur(6px); }
+
+/* =======================================================================
+   v1.19 版式：参照 play.xiangqi.com——薄顶栏、克制卡片、棋盘居中
+   ======================================================================= */
+.topbar {
+  height: 54px; padding: 0 22px; gap: 14px;
+  background: rgba(11, 9, 8, .72);
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: none;
+}
+.topbar::after { display: none; }
+.brand b { font-size: 16px; letter-spacing: .2em; }
+.brand i, .topbar .tagline { font-size: 11.5px; color: #8b8274; }
+.topbar .btn, .topbar .btn.ghost {
+  height: 32px; padding: 0 13px; font-size: 12.5px; letter-spacing: .06em;
+  border-radius: 8px; background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(255, 255, 255, .09); color: #d8cbb4;
+}
+.topbar .btn::after { display: none; }
+.topbar .btn:hover, .topbar .btn.ghost:hover {
+  background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); color: #fff;
+}
+#btnRestart { background: #933026; border-color: #a5382b; color: #ffece0; }
+#btnRestart:hover { background: #a53a2c; border-color: #b84636; }
+
+.stage {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 26px; max-width: 1264px; padding: 16px 24px 30px;
+}
+.turnbar {
+  height: 46px; padding: 0 14px; border-radius: 10px; box-shadow: none;
+  background: rgba(255, 255, 255, .033);
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-left: 2px solid var(--red);
+}
+.turnbar.black { border-left-color: #7f8aa8; }
+.turnbar .who { font-size: 14px; letter-spacing: .1em; }
+
+.card {
+  padding: 14px 16px; border-radius: 12px; box-shadow: none;
+  background: rgba(255, 255, 255, .024);
+  border: 1px solid rgba(255, 255, 255, .058);
+}
+.card h3 {
+  font-size: 11px; letter-spacing: .24em; color: #8f8678;
+  padding: 0 0 9px; margin: 0 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.side-row { height: 26px; font-size: 12.5px; }
+.side-row .k { color: #7d7568; letter-spacing: .12em; }
+.side-row .v { color: #e6dcc8; }
+.skill, .chip, .skchip { border-radius: 8px; }
+
+/* v1.19：标题不再画第二道金线（改为细分隔线），棋盘外框收薄 */
+.card h3::after { display: none; }
+.card h3 { display: flex; align-items: center; gap: 8px; }
+.board-frame {
+  padding: 7px; border-radius: 14px;
+  background: rgba(255, 255, 255, .035);
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .05);
+}
+.board-frame.turn-red, .board-frame.turn-black { box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 26px 60px -30px rgba(0, 0, 0, .9); }
+.stage {
+  grid-template-columns: minmax(0, 780px) 300px;
+  justify-content: center;
+}
+
+/* v1.19：技能条下移到棋盘之下，棋盘更靠上、更大 */
+.skill-slot { margin-top: 2px; }
+.stage { grid-template-columns: minmax(0, 1fr) 320px; max-width: 1240px; }
+
+/* v1.19：侧栏不再是「一整块板」，改为一列独立卡片 */
+.panel {
+  background: none; border: 0; box-shadow: none; border-radius: 0;
+  padding: 0; gap: 10px; width: 100%;
+}
+.stage { grid-template-columns: minmax(0, 1fr) 332px; max-width: 1200px; gap: 22px; }
+
+/* v1.19：回合条改成「双方玩家条」，像棋类对局站 */
+.turnbar { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 12px; }
+.turnbar .pchip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 6px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .028);
+  transition: .25s;
+}
+.turnbar .pchip.b { padding: 5px 6px 5px 12px; }
+.turnbar .pchip .av {
+  width: 26px; height: 26px; border-radius: 8px; flex: none;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  font-family: var(--serif);
+  background: #8f2b22; color: #ffeadf; border: 1px solid rgba(255, 255, 255, .14);
+}
+.turnbar .pchip.b .av { background: #2f2f3a; color: #e0c78b; }
+.turnbar .pchip b { font-size: 13px; font-weight: 600; letter-spacing: .06em; color: #cbbda6; }
+.turnbar .pchip.act { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .16); }
+.turnbar .pchip.act b { color: #fff4e2; }
+.turnbar .vs { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.turnbar .vs .hint { font-size: 12.5px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turnbar .mtxt { color: #8d8476; font-size: 12px; letter-spacing: .1em; }
+
+.turnbar .vs .sep { color: rgba(255, 255, 255, .18); font-size: 11px; }
+.turnbar .vs .mtxt { color: #8d8476; font-size: 12px; letter-spacing: .1em; }
+.board-frame {
+  background: rgba(0, 0, 0, .28);
+  box-shadow: 0 22px 52px -28px rgba(0, 0, 0, .95), 0 0 0 1px rgba(255, 255, 255, .045);
+}
+
+/* v1.19 响应式兜底：窄屏必须回到单列，顶栏与回合条允许换行 */
+@media (max-width: 1080px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 300px; max-width: none; }
+}
+@media (max-width: 980px) {
+  .stage { grid-template-columns: 1fr; padding: 12px 12px 40px; gap: 14px; }
+  .panel { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 760px) {
+  .turnbar { height: auto; min-height: 48px; flex-wrap: wrap; padding: 8px 10px; row-gap: 6px; }
+  .turnbar .vs { order: 3; flex-basis: 100%; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .topbar { height: auto; padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+  .topbar .btn, .topbar .btn.ghost { height: 30px; padding: 0 11px; font-size: 11.5px; }
+  .brand b { font-size: 15px; letter-spacing: .14em; }
+  .card { padding: 12px 13px; }
+}
+
+/* 3D 模式必须压过 v1.19 的扁平外框：厚木台 */
+body[data-d3="1"] .board-frame {
+  padding: 12px 12px 28px; border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(122, 86, 48, .55), rgba(58, 40, 22, .9) 62%, rgba(28, 18, 10, .96)),
+    linear-gradient(158deg, rgba(238, 208, 154, .22), rgba(0, 0, 0, .4));
+  box-shadow:
+    0 46px 92px -34px rgba(0, 0, 0, 1),
+    0 20px 38px -24px rgba(0, 0, 0, .95),
+    0 2px 0 rgba(255, 246, 220, .18) inset,
+    0 0 0 1px rgba(240, 214, 160, .2) inset,
+    0 -34px 40px -26px rgba(0, 0, 0, .92) inset;
+}
+
+/* 窄屏顶栏收尾 */
+@media (max-width: 560px) {
+  .topbar .tagline { display: none; }
+  .topbar #btnExit { margin-left: auto; }
+}

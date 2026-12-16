@@ -1579,18 +1579,24 @@ body::before {
 canvas#board { border-radius: 8px; }
 /* 立体模式：棋盘像一块厚木，前沿露边 */
 body[data-d3="1"] .board-frame {
-  padding: 10px 10px 20px;
-  border-radius: 16px;
-  background: linear-gradient(158deg, rgba(238, 208, 154, .2), rgba(238, 208, 154, .05) 40%, rgba(0, 0, 0, .5));
+  padding: 12px 12px 28px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(122, 86, 48, .55), rgba(58, 40, 22, .9) 62%, rgba(28, 18, 10, .96)),
+    linear-gradient(158deg, rgba(238, 208, 154, .22), rgba(0, 0, 0, .4));
   box-shadow:
-    0 40px 84px -30px rgba(0, 0, 0, 1),
-    0 18px 34px -22px rgba(0, 0, 0, .95),
-    0 2px 0 rgba(255, 246, 220, .08) inset,
-    0 0 0 1px rgba(240, 214, 160, .18) inset,
-    0 -12px 22px -16px rgba(0, 0, 0, .9) inset;
+    0 46px 92px -34px rgba(0, 0, 0, 1),
+    0 20px 38px -24px rgba(0, 0, 0, .95),
+    0 2px 0 rgba(255, 246, 220, .18) inset,
+    0 0 0 1px rgba(240, 214, 160, .2) inset,
+    0 -34px 40px -26px rgba(0, 0, 0, .92) inset;
 }
 body[data-d3="1"] canvas#board {
-  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .95), 0 -1px 0 rgba(255, 244, 210, .1);
+  border-radius: 10px;
+  box-shadow:
+    0 22px 40px -20px rgba(0, 0, 0, .98),
+    0 0 0 1px rgba(0, 0, 0, .55),
+    0 1px 0 rgba(255, 246, 216, .16) inset;
 }
 
 /* 侧栏卡片 */
@@ -1615,6 +1621,152 @@ body[data-d3="1"] canvas#board {
 /* 弹层：更柔的暗角与投影 */
 .overlay { backdrop-filter: blur(6px); }
 
+/* =======================================================================
+   v1.19 版式：参照 play.xiangqi.com——薄顶栏、克制卡片、棋盘居中
+   ======================================================================= */
+.topbar {
+  height: 54px; padding: 0 22px; gap: 14px;
+  background: rgba(11, 9, 8, .72);
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  box-shadow: none;
+}
+.topbar::after { display: none; }
+.brand b { font-size: 16px; letter-spacing: .2em; }
+.brand i, .topbar .tagline { font-size: 11.5px; color: #8b8274; }
+.topbar .btn, .topbar .btn.ghost {
+  height: 32px; padding: 0 13px; font-size: 12.5px; letter-spacing: .06em;
+  border-radius: 8px; background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(255, 255, 255, .09); color: #d8cbb4;
+}
+.topbar .btn::after { display: none; }
+.topbar .btn:hover, .topbar .btn.ghost:hover {
+  background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); color: #fff;
+}
+#btnRestart { background: #933026; border-color: #a5382b; color: #ffece0; }
+#btnRestart:hover { background: #a53a2c; border-color: #b84636; }
+
+.stage {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 26px; max-width: 1264px; padding: 16px 24px 30px;
+}
+.turnbar {
+  height: 46px; padding: 0 14px; border-radius: 10px; box-shadow: none;
+  background: rgba(255, 255, 255, .033);
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-left: 2px solid var(--red);
+}
+.turnbar.black { border-left-color: #7f8aa8; }
+.turnbar .who { font-size: 14px; letter-spacing: .1em; }
+
+.card {
+  padding: 14px 16px; border-radius: 12px; box-shadow: none;
+  background: rgba(255, 255, 255, .024);
+  border: 1px solid rgba(255, 255, 255, .058);
+}
+.card h3 {
+  font-size: 11px; letter-spacing: .24em; color: #8f8678;
+  padding: 0 0 9px; margin: 0 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.side-row { height: 26px; font-size: 12.5px; }
+.side-row .k { color: #7d7568; letter-spacing: .12em; }
+.side-row .v { color: #e6dcc8; }
+.skill, .chip, .skchip { border-radius: 8px; }
+
+/* v1.19：标题不再画第二道金线（改为细分隔线），棋盘外框收薄 */
+.card h3::after { display: none; }
+.card h3 { display: flex; align-items: center; gap: 8px; }
+.board-frame {
+  padding: 7px; border-radius: 14px;
+  background: rgba(255, 255, 255, .035);
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .05);
+}
+.board-frame.turn-red, .board-frame.turn-black { box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 26px 60px -30px rgba(0, 0, 0, .9); }
+.stage {
+  grid-template-columns: minmax(0, 780px) 300px;
+  justify-content: center;
+}
+
+/* v1.19：技能条下移到棋盘之下，棋盘更靠上、更大 */
+.skill-slot { margin-top: 2px; }
+.stage { grid-template-columns: minmax(0, 1fr) 320px; max-width: 1240px; }
+
+/* v1.19：侧栏不再是「一整块板」，改为一列独立卡片 */
+.panel {
+  background: none; border: 0; box-shadow: none; border-radius: 0;
+  padding: 0; gap: 10px; width: 100%;
+}
+.stage { grid-template-columns: minmax(0, 1fr) 332px; max-width: 1200px; gap: 22px; }
+
+/* v1.19：回合条改成「双方玩家条」，像棋类对局站 */
+.turnbar { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 12px; }
+.turnbar .pchip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 6px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .028);
+  transition: .25s;
+}
+.turnbar .pchip.b { padding: 5px 6px 5px 12px; }
+.turnbar .pchip .av {
+  width: 26px; height: 26px; border-radius: 8px; flex: none;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  font-family: var(--serif);
+  background: #8f2b22; color: #ffeadf; border: 1px solid rgba(255, 255, 255, .14);
+}
+.turnbar .pchip.b .av { background: #2f2f3a; color: #e0c78b; }
+.turnbar .pchip b { font-size: 13px; font-weight: 600; letter-spacing: .06em; color: #cbbda6; }
+.turnbar .pchip.act { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .16); }
+.turnbar .pchip.act b { color: #fff4e2; }
+.turnbar .vs { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.turnbar .vs .hint { font-size: 12.5px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turnbar .mtxt { color: #8d8476; font-size: 12px; letter-spacing: .1em; }
+
+.turnbar .vs .sep { color: rgba(255, 255, 255, .18); font-size: 11px; }
+.turnbar .vs .mtxt { color: #8d8476; font-size: 12px; letter-spacing: .1em; }
+.board-frame {
+  background: rgba(0, 0, 0, .28);
+  box-shadow: 0 22px 52px -28px rgba(0, 0, 0, .95), 0 0 0 1px rgba(255, 255, 255, .045);
+}
+
+/* v1.19 响应式兜底：窄屏必须回到单列，顶栏与回合条允许换行 */
+@media (max-width: 1080px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 300px; max-width: none; }
+}
+@media (max-width: 980px) {
+  .stage { grid-template-columns: 1fr; padding: 12px 12px 40px; gap: 14px; }
+  .panel { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 760px) {
+  .turnbar { height: auto; min-height: 48px; flex-wrap: wrap; padding: 8px 10px; row-gap: 6px; }
+  .turnbar .vs { order: 3; flex-basis: 100%; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .topbar { height: auto; padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+  .topbar .btn, .topbar .btn.ghost { height: 30px; padding: 0 11px; font-size: 11.5px; }
+  .brand b { font-size: 15px; letter-spacing: .14em; }
+  .card { padding: 12px 13px; }
+}
+
+/* 3D 模式必须压过 v1.19 的扁平外框：厚木台 */
+body[data-d3="1"] .board-frame {
+  padding: 12px 12px 28px; border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(122, 86, 48, .55), rgba(58, 40, 22, .9) 62%, rgba(28, 18, 10, .96)),
+    linear-gradient(158deg, rgba(238, 208, 154, .22), rgba(0, 0, 0, .4));
+  box-shadow:
+    0 46px 92px -34px rgba(0, 0, 0, 1),
+    0 20px 38px -24px rgba(0, 0, 0, .95),
+    0 2px 0 rgba(255, 246, 220, .18) inset,
+    0 0 0 1px rgba(240, 214, 160, .2) inset,
+    0 -34px 40px -26px rgba(0, 0, 0, .92) inset;
+}
+
+/* 窄屏顶栏收尾 */
+@media (max-width: 560px) {
+  .topbar .tagline { display: none; }
+  .topbar #btnExit { margin-left: auto; }
+}
+
   .vtag { margin-left: 8px; font-size: 11px; letter-spacing: 1px; color: rgba(214,196,150,.55); vertical-align: 2px; }
 </style>
 </head>
@@ -1622,7 +1774,7 @@ body[data-d3="1"] canvas#board {
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.18.0</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.19.0</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -1634,11 +1786,10 @@ body[data-d3="1"] canvas#board {
 <main class="stage">
   <section class="board-col">
     <div class="turnbar" id="turnbar">
-      <span class="dot"></span>
-      <span class="who" id="turnWho">红方 · 刘邦</span>
-      <span class="hint" id="turnHint">行棋中</span>
-      <span class="spacer" style="flex:1"></span>
-      <span class="hint" id="turnMode">人机对战</span>
+      <div class="pchip r" id="pchipR"><i class="av" id="avR">汉</i><b id="turnWhoR">刘邦</b></div>
+      <div class="vs"><span class="dot"></span><span class="hint" id="turnHint">行棋中</span><span class="sep">·</span><span class="hint mtxt" id="turnMode">人机对战</span></div>
+      <div class="pchip b" id="pchipB"><b id="turnWhoB">项羽</b><i class="av" id="avB">楚</i></div>
+      <span class="who" id="turnWho" style="display:none">红方 · 刘邦</span>
     </div>
 
     <div class="eventbar" id="eventbar">
@@ -1646,6 +1797,22 @@ body[data-d3="1"] canvas#board {
       <span class="nm" id="evName"></span>
       <span class="ds" id="evDesc"></span>
       <span class="cd" id="evCd"></span>
+    </div>
+
+    <div class="board-frame">
+      <div class="simbar" id="simBar">
+        <span class="sim-tag">演策</span>
+        <span class="sim-tip" id="simTip">推演中 · 不改变真实棋局</span>
+        <button id="btnSimUndo">悔一步</button>
+        <button id="btnSimReset">重置</button>
+        <button id="btnSimExit">退出推演</button>
+      </div>
+      <canvas id="board"></canvas>
+      <div class="banner" id="banner">
+        <div class="nm" id="bannerName"></div>
+        <div class="line"></div>
+        <div class="sub" id="bannerSub"></div>
+      </div>
     </div>
 
     <div class="skill-slot" id="skillSlot">
@@ -1669,22 +1836,6 @@ body[data-d3="1"] canvas#board {
         <button id="btnAlly">约盟 · 合纵连横</button>
         <button id="btnLock">藩旗锁路</button>
         <button id="btnShield">诸侯缓兵</button>
-      </div>
-    </div>
-
-    <div class="board-frame">
-      <div class="simbar" id="simBar">
-        <span class="sim-tag">演策</span>
-        <span class="sim-tip" id="simTip">推演中 · 不改变真实棋局</span>
-        <button id="btnSimUndo">悔一步</button>
-        <button id="btnSimReset">重置</button>
-        <button id="btnSimExit">退出推演</button>
-      </div>
-      <canvas id="board"></canvas>
-      <div class="banner" id="banner">
-        <div class="nm" id="bannerName"></div>
-        <div class="line"></div>
-        <div class="sub" id="bannerSub"></div>
       </div>
     </div>
 
@@ -1795,7 +1946,7 @@ body[data-d3="1"] canvas#board {
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.18.0</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.19.0</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -9282,38 +9433,39 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
   /* 立体棋盘：整块木板受光、四边倒角、下方落影（纯观感） */
   function paintPlate3D(c, S) {
     const light = S.pc === 'ivory';
+    // 单侧光源：左上受光、右下转暗，把整块板从背景里「抬」起来
+    const l = c.createLinearGradient(0, 0, W * .6, H);
+    l.addColorStop(0, 'rgba(255,246,220,' + (light ? .13 : .09) + ')');
+    l.addColorStop(.42, 'rgba(255,240,208,0)');
+    l.addColorStop(1, 'rgba(16,8,2,' + (light ? .1 : .18) + ')');
+    c.fillStyle = l; c.fillRect(0, 0, W, H);
+
+    // 板面内阴影：四边向内渐暗，像嵌在厚木框里的盘面
+    const e = Math.max(4, CELL * .34);
+    const mk = (x0, y0, x1, y1, a) => {
+      const g = c.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(0,0,0,' + a + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      return g;
+    };
+    const aTop = light ? .14 : .22, aSide = light ? .16 : .26, aBot = light ? .2 : .32;
+    c.fillStyle = mk(0, 0, 0, e, aTop);      c.fillRect(0, 0, W, e);
+    c.fillStyle = mk(0, H, 0, H - e, aBot);  c.fillRect(0, H - e, W, e);
+    c.fillStyle = mk(0, 0, e, 0, aSide);     c.fillRect(0, 0, e, H);
+    c.fillStyle = mk(W, 0, W - e, 0, aSide); c.fillRect(W - e, 0, e, H);
+
+    // 倒角反光：左上一道细亮边，右下压一道暗边
     c.save();
-    // 自上方受光、向下方转暗
-    const lg = c.createLinearGradient(0, 0, 0, H);
-    lg.addColorStop(0, 'rgba(255,242,206,' + (light ? .12 : .07) + ')');
-    lg.addColorStop(.45, 'rgba(255,240,210,0)');
-    lg.addColorStop(1, 'rgba(24,10,2,' + (light ? .10 : .20) + ')');
-    c.fillStyle = lg; c.fillRect(0, 0, W, H);
-    // 四边倒角：上左受光，下右转暗
-    const e = Math.max(2, CELL * .1);
-    const eg = c.createLinearGradient(0, 0, 0, e * 2.2);
-    eg.addColorStop(0, 'rgba(255,248,226,' + (light ? .34 : .2) + ')');
-    eg.addColorStop(1, 'rgba(255,248,226,0)');
-    c.fillStyle = eg; c.fillRect(0, 0, W, e * 2.2);
-    const eg2 = c.createLinearGradient(0, H - e * 2.6, 0, H);
-    eg2.addColorStop(0, 'rgba(0,0,0,0)');
-    eg2.addColorStop(1, 'rgba(0,0,0,' + (light ? .3 : .46) + ')');
-    c.fillStyle = eg2; c.fillRect(0, H - e * 2.6, W, e * 2.6);
-    const eg3 = c.createLinearGradient(0, 0, e * 1.8, 0);
-    eg3.addColorStop(0, 'rgba(255,248,226,' + (light ? .18 : .12) + ')');
-    eg3.addColorStop(1, 'rgba(255,248,226,0)');
-    c.fillStyle = eg3; c.fillRect(0, 0, e * 1.8, H);
-    const eg4 = c.createLinearGradient(W - e * 2.2, 0, W, 0);
-    eg4.addColorStop(0, 'rgba(0,0,0,0)');
-    eg4.addColorStop(1, 'rgba(0,0,0,' + (light ? .2 : .34) + ')');
-    c.fillStyle = eg4; c.fillRect(W - e * 2.2, 0, e * 2.2, H);
-    // 面板暗角
-    const vg = c.createRadialGradient(W * .5, H * .46, H * .2, W * .5, H * .5, H * .86);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,' + (light ? .2 : .3) + ')');
-    c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    c.lineWidth = Math.max(1, CELL * .045);
+    c.strokeStyle = 'rgba(255,248,226,' + (light ? .5 : .3) + ')';
+    c.beginPath(); c.moveTo(0, 1); c.lineTo(W, 1); c.stroke();
+    c.beginPath(); c.moveTo(1, 0); c.lineTo(1, H); c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,' + (light ? .22 : .4) + ')';
+    c.beginPath(); c.moveTo(0, H - 1); c.lineTo(W, H - 1); c.stroke();
+    c.beginPath(); c.moveTo(W - 1, 0); c.lineTo(W - 1, H); c.stroke();
     c.restore();
   }
+
   function paintEarth(c) {
     c.save();
     // 夯土层横纹
@@ -9771,7 +9923,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
   function drawPieceAt(cx, cy, p, opt) {
     opt = opt || {};
     const isBk = p.c === 'b' && p.t === 'K';
-    const r = CELL * .425 * (opt.scale || 1) * (isBk ? 1.17 : 1);
+    const r = CELL * (G.p3d ? .405 : .425) * (opt.scale || 1) * (isBk ? 1.17 : 1);
     const alpha = opt.alpha == null ? 1 : opt.alpha;
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -9790,14 +9942,14 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
     }
 
     // 立体（3D）：棋子有厚度，先落一层侧壁与投影
-    const TH = G.p3d ? r * .26 : 0;
+    const TH = G.p3d ? r * .52 : 0;
 
     // 阴影
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.72)';
-    ctx.shadowBlur = r * (G.p3d ? .55 : .45);
-    ctx.shadowOffsetY = r * (G.p3d ? .22 : .16);
-    ctx.beginPath(); ctx.ellipse(0, TH, r, r * (G.p3d ? .98 : 1), 0, 0, 7);
+    ctx.shadowColor = 'rgba(0,0,0,' + (G.p3d ? .6 : .34) + ')';
+    ctx.shadowBlur = r * (G.p3d ? .56 : .2);
+    ctx.shadowOffsetY = r * (G.p3d ? .3 : .05);
+    ctx.beginPath(); ctx.ellipse(0, TH * .92, r * .99, r * (G.p3d ? .96 : 1), 0, 0, 7);
     ctx.fillStyle = skin().pc === 'ivory' ? '#c8b28a' : '#1a1c24';
     ctx.fill();
     ctx.restore();
@@ -9850,15 +10002,28 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
       side: darkWood ? '#2b1a0c' : (dk ? '#4a3016' : '#8a5f31'),
       side2: darkWood ? '#0f0804' : (dk ? '#1d1207' : '#57391a')
     };
+    // 侧壁与盘面同色系（避免出现一圈「黑饼」）
+    wo.side = shade(wo.g1, -.14);
+    wo.side2 = shade(wo.g2, -.2);
     // 字色：默认取势力墨色，与木底对比不足时改浅刻米白／深刻焦墨
     const inkCol = (p.t === 'V') ? pk.ink
       : (contrastOf(pk.ink, wo.g1) >= 2.9 ? pk.ink : (lum(wo.g1) > .42 ? '#3a1e10' : '#fff4df'));
     // 侧壁（厚度）
     if (TH) {
-      const sgd = ctx.createLinearGradient(0, 0, 0, TH + r);
-      sgd.addColorStop(0, wo.side); sgd.addColorStop(1, wo.side2);
-      ctx.beginPath(); ctx.ellipse(0, TH, r, r, 0, 0, 7);
+      const sgd = ctx.createLinearGradient(0, 0, 0, TH + r * .5);
+      sgd.addColorStop(0, shade(wo.side, .10));
+      sgd.addColorStop(.45, wo.side);
+      sgd.addColorStop(1, wo.side2);
+      // 柱面：上下同宽的两条竖边 + 下半椭圆
+      ctx.beginPath();
+      ctx.moveTo(-r, 0); ctx.lineTo(-r, TH);
+      ctx.ellipse(0, TH, r, r, 0, Math.PI, 0, true);
+      ctx.lineTo(r, 0);
+      ctx.closePath();
       ctx.fillStyle = sgd; ctx.fill();
+      // 底沿一道暗线，强化「落地」
+      ctx.beginPath(); ctx.ellipse(0, TH, r * .995, r * .995, 0, 0, Math.PI, false);
+      ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = Math.max(.8, r * .05); ctx.stroke();
     }
 
     const grd = ctx.createRadialGradient(-r * .3, -r * .38, r * .1, 0, 0, r * 1.05);
@@ -9901,14 +10066,15 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
     ctx.save();
     const dsc = lum(wo.g1) < .3;                       // 深色木（乌木／玄漆）要收敛受光，否则会被照成土黄
     ctx.beginPath(); ctx.arc(0, 0, r * .94, Math.PI * 1.08, Math.PI * 1.92);
-    ctx.strokeStyle = 'rgba(255,250,232,' + (dsc ? .26 : (dk ? .22 : .42)) + ')';
-    ctx.lineWidth = r * .07; ctx.stroke();
+    const hi = G.p3d ? 1 : .34;
+    ctx.strokeStyle = 'rgba(255,250,232,' + ((dsc ? .26 : (dk ? .22 : .42)) * hi).toFixed(3) + ')';
+    ctx.lineWidth = r * (G.p3d ? .07 : .045); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, 0, r * .94, Math.PI * .08, Math.PI * .92);
-    ctx.strokeStyle = 'rgba(56,30,10,' + (dsc ? .55 : (dk ? .5 : .26)) + ')';
-    ctx.lineWidth = r * .07; ctx.stroke();
+    ctx.strokeStyle = 'rgba(56,30,10,' + ((dsc ? .55 : (dk ? .5 : .26)) * (G.p3d ? 1 : .45)).toFixed(3) + ')';
+    ctx.lineWidth = r * (G.p3d ? .07 : .045); ctx.stroke();
     // 漆面柔光（左上）
     const sg = ctx.createRadialGradient(-r * .34, -r * .42, r * .02, -r * .34, -r * .42, r * .82);
-    sg.addColorStop(0, 'rgba(255,252,240,' + (dsc ? .1 : (dk ? .16 : .26)) + ')');
+    sg.addColorStop(0, 'rgba(255,252,240,' + (dsc ? .1 : (dk ? .16 : .26)) * (G.p3d ? 1 : .5) + ')');
     sg.addColorStop(.55, 'rgba(255,250,235,.05)');
     sg.addColorStop(1, 'rgba(255,250,235,0)');
     ctx.beginPath(); ctx.arc(0, 0, r * .96, 0, 7); ctx.fillStyle = sg; ctx.fill();
@@ -10508,7 +10674,7 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
     const availW = Math.max(240, col.clientWidth - 22);
     // 高度只取「画布在文档中的固定上沿」，用 offsetTop 链，不受滚动与自身尺寸影响
     const docTop = offsetTopOf(cv);
-    const availH = Math.max(300, window.innerHeight - docTop - 34);
+    const availH = Math.max(300, window.innerHeight - docTop - 96 - (G.p3d ? 62 : 0));
     DPR = Math.min(2, window.devicePixelRatio || 1);
     // 取整数像素，杜绝亚像素级来回重排
     let cell = Math.floor(Math.max(22, Math.min(availW / 9.24, availH / 10.24, 72)));
@@ -12225,11 +12391,21 @@ if (typeof module !== 'undefined') module.exports = { UNIT2: UNIT2, ZONE2: ZONE2
       bf.classList.toggle('turn-black', t === 'b' && !G.over);
     }
     const FR = G.stage ? G.stage.fr : null;
-    $('turnWho').textContent = G.spectator
+    const strip = (n) => String(n || '').replace(/^\s*[^·]{1,4}·\s*/, '');
+    const nameR = FR ? strip(FR.r.n) : '刘邦', nameB = FR ? strip(FR.b.n) : '项羽';
+    const nR = $('turnWhoR'), nB = $('turnWhoB');
+    if (nR) nR.textContent = nameR;
+    if (nB) nB.textContent = nameB;
+    const avR = $('avR'), avB = $('avB');
+    if (avR) avR.textContent = (FR && FR.r.s) ? FR.r.s.charAt(0) : '汉';
+    if (avB) avB.textContent = (FR && FR.b.s) ? FR.b.s.charAt(0) : '楚';
+    const cr = $('pchipR'), cb = $('pchipB');
+    if (cr) cr.classList.toggle('act', !G.over && t === 'r');
+    if (cb) cb.classList.toggle('act', !G.over && t === 'b');
+    const tw0 = $('turnWho');
+    if (tw0) tw0.textContent = G.spectator
       ? ((t === 'r' ? '红方行棋' : '黑方行棋') + ' · 旁观')
-      : (FR
-        ? (t === 'r' ? '红 · ' + FR.r.n : '黑 · ' + FR.b.n)
-        : (t === 'r' ? '红方 · 刘邦' : '黑方 · 项羽'));
+      : (t === 'r' ? '红方 · ' + nameR : '黑方 · ' + nameB);
     const tw1 = $('turnMode'); if (tw1 && G.spectator) tw1.textContent = '联机 · 旁观';
     const pRT = $('pRTitle'), pBT = $('pBTitle');
     const shortN = function (c) {
