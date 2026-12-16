@@ -22,6 +22,7 @@
     result: null,
     hover: -1,
     skin: 'rongyang', evSkin: null, mood: true, fog: false, voice: true,
+    p3d: (function () { try { return localStorage.getItem('cq_3d_v1') === '1'; } catch (e) { return false; } })(),
     terrOn: false, boardSel: 'rand', terrBoard: '', lastBoard: '', netBoard: '',
     netClock: { on: true, sec: 90 }, clockLeft: 0,
     events: true, evToken: 0, evMax: 2, dblPick: false,
@@ -1501,6 +1502,7 @@
     if (bd && bd.pat) paintStagePat(c, bd, S);
     if (terrActive() || (G.st && G.st.terr) || (G.mode === 'stage' && G.stage && G.stage.zones)) paintTerr(c, S);
     paintFrame(c, S);
+    if (G.p3d) paintPlate3D(c, S);
     if (bd) {
       // 棋盘落款：底部小字 + 朱印（不压子）
       c.save();
@@ -1718,8 +1720,7 @@
   }
 
   // 统一外框：古铜包边
-  function paintFrame(c, S) {
-    c.save();
+  function paintFrame(c, S) {    c.save();
     const m = CELL * .18;
     c.strokeStyle = S.frame;
     c.lineWidth = Math.max(1.4, CELL * .05);
@@ -1729,7 +1730,42 @@
     c.strokeRect(m + CELL * .12, m + CELL * .12, W - (m + CELL * .12) * 2, H - (m + CELL * .12) * 2);
     c.restore();
   }
-  // 荥阳壁垒：夯土营垒、木栅栏、壕沟、残旗与营寨
+
+  /* 立体棋盘：整块木板受光、四边倒角、下方落影（纯观感） */
+  function paintPlate3D(c, S) {
+    const light = S.pc === 'ivory';
+    c.save();
+    // 自上方受光、向下方转暗
+    const lg = c.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, 'rgba(255,242,206,' + (light ? .12 : .07) + ')');
+    lg.addColorStop(.45, 'rgba(255,240,210,0)');
+    lg.addColorStop(1, 'rgba(24,10,2,' + (light ? .10 : .20) + ')');
+    c.fillStyle = lg; c.fillRect(0, 0, W, H);
+    // 四边倒角：上左受光，下右转暗
+    const e = Math.max(2, CELL * .1);
+    const eg = c.createLinearGradient(0, 0, 0, e * 2.2);
+    eg.addColorStop(0, 'rgba(255,248,226,' + (light ? .34 : .2) + ')');
+    eg.addColorStop(1, 'rgba(255,248,226,0)');
+    c.fillStyle = eg; c.fillRect(0, 0, W, e * 2.2);
+    const eg2 = c.createLinearGradient(0, H - e * 2.6, 0, H);
+    eg2.addColorStop(0, 'rgba(0,0,0,0)');
+    eg2.addColorStop(1, 'rgba(0,0,0,' + (light ? .3 : .46) + ')');
+    c.fillStyle = eg2; c.fillRect(0, H - e * 2.6, W, e * 2.6);
+    const eg3 = c.createLinearGradient(0, 0, e * 1.8, 0);
+    eg3.addColorStop(0, 'rgba(255,248,226,' + (light ? .18 : .12) + ')');
+    eg3.addColorStop(1, 'rgba(255,248,226,0)');
+    c.fillStyle = eg3; c.fillRect(0, 0, e * 1.8, H);
+    const eg4 = c.createLinearGradient(W - e * 2.2, 0, W, 0);
+    eg4.addColorStop(0, 'rgba(0,0,0,0)');
+    eg4.addColorStop(1, 'rgba(0,0,0,' + (light ? .2 : .34) + ')');
+    c.fillStyle = eg4; c.fillRect(W - e * 2.2, 0, e * 2.2, H);
+    // 面板暗角
+    const vg = c.createRadialGradient(W * .5, H * .46, H * .2, W * .5, H * .5, H * .86);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,' + (light ? .2 : .3) + ')');
+    c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    c.restore();
+  }
   function paintEarth(c) {
     c.save();
     // 夯土层横纹
@@ -2056,7 +2092,7 @@
     const S = skin();
     const bdKey = stageBd() ? ('S' + G.stage.id + (G.stage.bd.pat || ''))
       : (S.pat ? ('K' + (S.stage || G.skin) + S.pat) : '') + '|T' + (terrActive() ? G.terrBoard : '');
-    const key = Math.round(W) + 'x' + Math.round(H) + '@' + DPR + '#' + (G.evSkin || G.skin) + bdKey;
+    const key = Math.round(W) + 'x' + Math.round(H) + '@' + DPR + '#' + (G.evSkin || G.skin) + bdKey + (G.p3d ? '|3d' : '|2d');
     if (!tableCache || tableKey !== key) {
       const oc = document.createElement('canvas');
       oc.width = Math.round(W * DPR); oc.height = Math.round(H * DPR);
@@ -2205,12 +2241,15 @@
       ctx.restore();
     }
 
+    // 立体（3D）：棋子有厚度，先落一层侧壁与投影
+    const TH = G.p3d ? r * .26 : 0;
+
     // 阴影
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.7)';
-    ctx.shadowBlur = r * .45;
-    ctx.shadowOffsetY = r * .16;
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7);
+    ctx.shadowColor = 'rgba(0,0,0,.72)';
+    ctx.shadowBlur = r * (G.p3d ? .55 : .45);
+    ctx.shadowOffsetY = r * (G.p3d ? .22 : .16);
+    ctx.beginPath(); ctx.ellipse(0, TH, r, r * (G.p3d ? .98 : 1), 0, 0, 7);
     ctx.fillStyle = skin().pc === 'ivory' ? '#c8b28a' : '#1a1c24';
     ctx.fill();
     ctx.restore();
@@ -2242,16 +2281,90 @@
     if (pk.glow) {
       const t0 = performance.now() / 700;
       const gg0 = ctx.createRadialGradient(0, 0, r * .82, 0, 0, r * (1.42 + Math.sin(t0) * .05));
-      gg0.addColorStop(0, pk.glow);
-      gg0.addColorStop(.55, pk.glow.replace(/[\d.]+\)$/, '.18)'));
+      gg0.addColorStop(0, pk.glow.replace(/[\d.]+\)$/, '.26)'));
+      gg0.addColorStop(.55, pk.glow.replace(/[\d.]+\)$/, '.14)'));
       gg0.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.beginPath(); ctx.arc(0, 0, r * 1.5, 0, 7);
       ctx.fillStyle = gg0; ctx.fill();
     }
+    // 木材质：底子按势力色的明暗选木种——深色走乌木、浅色走枫木，字色按对比度兜底
+    const dk = skin().pc === 'dark';
+    const L0 = lum(pk.g1);
+    const darkWood = L0 < .3;
+    const wA = darkWood ? '#a97748' : '#f0d3a4',
+          wB = darkWood ? '#6e4326' : '#d7a86c',
+          wC = darkWood ? '#331d0e' : '#9c6b36';
+    const mixK = darkWood ? (dk ? .34 : .52) : (dk ? .22 : .18);
+    const wo = {
+      g0: mix(darkWood ? shade(pk.g1, -.06) : pk.g0, darkWood ? wB : wA, mixK),
+      g1: mix(pk.g1, wB, mixK),
+      g2: mix(pk.g2, wC, darkWood ? mixK + .1 : mixK + .04),
+      side: darkWood ? '#2b1a0c' : (dk ? '#4a3016' : '#8a5f31'),
+      side2: darkWood ? '#0f0804' : (dk ? '#1d1207' : '#57391a')
+    };
+    // 字色：默认取势力墨色，与木底对比不足时改浅刻米白／深刻焦墨
+    const inkCol = (p.t === 'V') ? pk.ink
+      : (contrastOf(pk.ink, wo.g1) >= 2.9 ? pk.ink : (lum(wo.g1) > .42 ? '#3a1e10' : '#fff4df'));
+    // 侧壁（厚度）
+    if (TH) {
+      const sgd = ctx.createLinearGradient(0, 0, 0, TH + r);
+      sgd.addColorStop(0, wo.side); sgd.addColorStop(1, wo.side2);
+      ctx.beginPath(); ctx.ellipse(0, TH, r, r, 0, 0, 7);
+      ctx.fillStyle = sgd; ctx.fill();
+    }
+
     const grd = ctx.createRadialGradient(-r * .3, -r * .38, r * .1, 0, 0, r * 1.05);
-    grd.addColorStop(0, pk.g0); grd.addColorStop(.55, pk.g1); grd.addColorStop(1, pk.g2);
+    grd.addColorStop(0, wo.g0); grd.addColorStop(.55, wo.g1); grd.addColorStop(1, wo.g2);
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 7);
     ctx.fillStyle = grd; ctx.fill();
+
+    /* —— 木纹：以棋子 id 为种子，短弧纹理，稳定不抖 —— */
+    (function grain() {
+      const seed = ((p.id || 1) * 2654435761) % 4096;
+      const rr = k => (((seed * (k + 3) * 1103515245) % 1000) / 1000);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, r * .9, 0, 7); ctx.clip();
+      const n = 6;
+      for (let k = 0; k < n; k++) {
+        const base = -r * .82 + (k + rr(k) * .6) * (r * 1.64 / n);
+        const amp = r * (.05 + rr(k + 9) * .09);
+        const x0 = -r * (.55 + rr(k + 4) * .5), x1 = r * (.35 + rr(k + 7) * .6);
+        ctx.beginPath();
+        ctx.moveTo(x0, base);
+        ctx.bezierCurveTo((x0 + x1) * .35, base - amp, (x0 + x1) * .7, base + amp, x1, base - amp * .3);
+        ctx.strokeStyle = (k % 3 === 1) ? 'rgba(255,248,230,.10)' : 'rgba(60,34,12,.10)';
+        ctx.lineWidth = Math.max(.5, r * (.013 + rr(k + 20) * .017));
+        ctx.stroke();
+      }
+      ctx.restore();
+    })();
+
+    /* —— 木色薄罩：统一到木调，压掉漆面「塑料感」 —— */
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-atop';
+    const washG = ctx.createRadialGradient(-r * .2, -r * .3, r * .1, 0, 0, r);
+    washG.addColorStop(0, 'rgba(196,150,96,.10)');
+    washG.addColorStop(.7, 'rgba(126,82,44,.16)');
+    washG.addColorStop(1, 'rgba(66,38,16,.30)');
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = washG; ctx.fill();
+    ctx.restore();
+
+    /* —— 倒角高光与内影：让棋子像一片厚木 —— */
+    ctx.save();
+    const dsc = lum(wo.g1) < .3;                       // 深色木（乌木／玄漆）要收敛受光，否则会被照成土黄
+    ctx.beginPath(); ctx.arc(0, 0, r * .94, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.strokeStyle = 'rgba(255,250,232,' + (dsc ? .26 : (dk ? .22 : .42)) + ')';
+    ctx.lineWidth = r * .07; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * .94, Math.PI * .08, Math.PI * .92);
+    ctx.strokeStyle = 'rgba(56,30,10,' + (dsc ? .55 : (dk ? .5 : .26)) + ')';
+    ctx.lineWidth = r * .07; ctx.stroke();
+    // 漆面柔光（左上）
+    const sg = ctx.createRadialGradient(-r * .34, -r * .42, r * .02, -r * .34, -r * .42, r * .82);
+    sg.addColorStop(0, 'rgba(255,252,240,' + (dsc ? .1 : (dk ? .16 : .26)) + ')');
+    sg.addColorStop(.55, 'rgba(255,250,235,.05)');
+    sg.addColorStop(1, 'rgba(255,250,235,0)');
+    ctx.beginPath(); ctx.arc(0, 0, r * .96, 0, 7); ctx.fillStyle = sg; ctx.fill();
+    ctx.restore();
 
     // 外圈（势力描边线型：实线／虚线／点线）
     const rim = pk.rim;
@@ -2406,7 +2519,7 @@
       : ((exotic && p.t === 'K') ? (frw.g || frw.s)
         : ((gmap && gmap[p.t]) || E.CN[p.t][p.c])));
     const isV = p.t === 'V';
-    ctx.font = '700 ' + (r * (isV ? .8 : 1.18)) + 'px "Noto Serif SC","Songti SC",serif';
+    ctx.font = '700 ' + (r * (isV ? .78 : 1.1)) + 'px "Noto Serif SC","Songti SC",serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (U2) {
       ctx.save();
@@ -2415,10 +2528,14 @@
       ctx.globalAlpha = .92; ctx.stroke();
       ctx.restore();
     }
-    ctx.fillStyle = pk.ink;
-    if (pk.glow) { ctx.shadowColor = pk.ink; ctx.shadowBlur = r * .22; }
+    // 字：刻在木上——字面清晰，只给一道极淡的投影，避免重影
+    ctx.save();
+    ctx.fillStyle = inkCol;
+    ctx.shadowColor = lum(inkCol) > .45 ? 'rgba(0,0,0,.45)' : 'rgba(0,0,0,.55)';
+    ctx.shadowBlur = r * .05;
+    ctx.shadowOffsetY = r * .022;
     ctx.fillText(glyph, 0, r * .04);
-    ctx.shadowBlur = 0;
+    ctx.restore();
 
     if (p.temp) {
       ctx.font = '700 ' + (r * .5) + 'px "Noto Serif SC","Songti SC",serif';
@@ -5572,6 +5689,7 @@
       if (st && meta) st.textContent = meta.name;
       if (sd && meta) sd.textContent = lk || meta.sub;
     });
+    paint3DUI();
   }
   function applySkin(v, fade) {
     if (v && (SKINS[v] || STAGE_SKINS[v])) G.skin = v;
@@ -5581,6 +5699,24 @@
     tableCache = null; tableKey = '';
     paintSkinUI();
     draw();
+  }
+
+  /* —— 棋盘样式：平面 / 立体（3D） —— 纯观感，不动规则与判点 —— */
+  const D3_KEY = 'cq_3d_v1';
+  function paint3DUI() {
+    document.querySelectorAll('[data-d3opt]').forEach(el => {
+      const on = (el.dataset.d3opt === '3d') === !!G.p3d;
+      el.classList.toggle('on', on);
+    });
+  }
+  function apply3D(v, silent) {
+    G.p3d = !!v;
+    try { localStorage.setItem(D3_KEY, G.p3d ? '1' : '0'); } catch (e) {}
+    document.body.setAttribute('data-d3', G.p3d ? '1' : '0');
+    tableCache = null; tableKey = '';
+    paint3DUI();
+    draw();
+    if (!silent) toast(G.p3d ? '棋盘样式 · 立体' : '棋盘样式 · 平面');
   }
   (function buildStageSkins() {
     const grid = $('stageSkinGrid'); if (!grid) return;
@@ -5599,6 +5735,11 @@
       const id = el.dataset.skin, lk = skinLocked(id);
       if (lk) { toast(lk); return; }
       applySkin(id, true); Sfx.click();
+    });
+  });
+  document.querySelectorAll('[data-d3opt]').forEach(el => {
+    el.addEventListener('click', () => {
+      apply3D(el.dataset.d3opt === '3d'); Sfx.click();
     });
   });
   document.querySelectorAll('[data-mood]').forEach(el => {
@@ -5795,6 +5936,7 @@
     let v = null;
     try { v = localStorage.getItem(SKIN_KEY); } catch (e) {}
     if (v && SKINS[v] && !skinLocked(v)) G.skin = v;
+    document.body.setAttribute('data-d3', G.p3d ? '1' : '0');
     paintSkinUI();
   })();
 

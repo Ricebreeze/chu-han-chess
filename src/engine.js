@@ -1060,7 +1060,7 @@ var Engine = (function () {
         const hold = !!(R && R.pawnHold && R.pawnHold.side === color && st.ply < R.pawnHold.until);
         const dirs = [fwd];
         if (u === '戍卒长' || u === '亭卒') dirs.push(-fwd);          // 可后退一格
-        if (u === '刑徒') dirs.length = 0; dirs.push(fwd);            // 刑徒不能后退
+        if (u === '刑徒') { dirs.length = 0; dirs.push(fwd); }       // 刑徒不能后退
         if (!hold) for (const d of dirs) {
           const fy2 = y + d;
           if (!inB(x, fy2)) continue;
@@ -1163,7 +1163,9 @@ var Engine = (function () {
     if (!noSkill && !st.dbl) {
       const k = findK(st, color);
       const maxP = (MAXCNT[color] && MAXCNT[color].P) || 5;
-      if (k >= 0 && (st.charge || (SKU && SKU.spawn > 0)) && count(st, color, 'P') < maxP &&
+      // 蓄势是「楚将渡河」换来的，只归黑方；红方（汉）不得借用，只有剧本授予的 spawn 才另算
+      const charged = (color === 'b') && !!st.charge;
+      if (k >= 0 && (charged || (SKU && SKU.spawn > 0)) && count(st, color, 'P') < maxP &&
           !(R && R.allowSpawn === false)) {
         let cand;
         if (R && R.spawnBack === color) {         // 剧本落卒：只许落在本方底线
