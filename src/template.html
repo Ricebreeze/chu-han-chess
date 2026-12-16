@@ -15,7 +15,7 @@
 
 <header class="topbar">
   <div class="brand"><b>楚河汉界</b><span>技能象棋</span></div>
-  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.19.0</span></div>
+  <div class="tagline">刘邦 · 国士无双 &nbsp;|&nbsp; 项羽 · 力拔山兮<span class="vtag" id="verTag">v1.20.0</span></div>
   <div class="spacer"></div>
   <button class="btn ghost" id="btnLook">外 观</button>
   <button class="btn ghost" id="btnRules">规 则</button>
@@ -175,6 +175,7 @@
     <span class="bg-embers"></span>
   </div>
   <div class="sheet start-sheet">
+    <div class="sL">
     <div class="start-hero">
       <div class="camp camp-han">
         <div class="camp-banner"><span class="camp-zi">汉</span></div>
@@ -187,7 +188,7 @@
         <div class="hero-eyebrow">公元前 206 — 前 202</div>
         <div class="hero-title">楚 汉 争 霸</div>
         <div class="hero-rule"><span></span><em>技 能 象 棋</em><span></span></div>
-        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.19.0</span></div>
+        <div class="hero-vs">汉 王 刘 邦 &nbsp;·&nbsp; 西 楚 霸 王 <span class="ver-chip">v1.20.0</span></div>
       </div>
       <div class="camp camp-chu">
         <div class="camp-banner"><span class="camp-zi">楚</span></div>
@@ -261,7 +262,7 @@
         <span class="lab">地 形</span>
         <button class="chip" data-terr="on">开启地形</button>
         <button class="chip on" data-terr="off">关闭地形</button>
-        <span class="ev-tip">开启后棋盘自带地形格位与效果 · 人机／本地／联机通用，联机由房主设定</span>
+        <span class="ev-tip">带地形格位 · 房主定</span>
       </div>
 
       <div class="opt-row" id="boardOpts" style="display:none">
@@ -274,13 +275,8 @@
         <span class="lab">迷 雾</span>
         <button class="chip" data-fog="on">开启</button>
         <button class="chip on" data-fog="off">关闭</button>
-        <span class="ev-tip">敌子只见其位、不知其名 · 人机／本地／联机通用，联机由房主设定</span>
+        <span class="ev-tip">敌子隐名 · 房主定</span>
       </div>
-    </div>
-
-    <div class="start-lore">
-      <div class="lore-side han"><b>汉</b><span>一士守宫，吃子即招魂；亡子归位，越打越盛。</span></div>
-      <div class="lore-side chu"><b>楚</b><span>诸卒齐进、九宫腾挪、食己之子，过河更可落卒。</span></div>
     </div>
 
     <div class="start-foot">
@@ -292,6 +288,55 @@
       </div>
       <button class="btn btn-launch" id="btnStart">开 局 · 点 将</button>
     </div>
+    </div><!-- /sL -->
+
+    <aside class="sR">
+      <div class="srb" aria-hidden="true">
+        <div class="srb-plate">
+          <div class="srb-grid"></div>
+          <div class="srb-river"><span>楚 河</span><span>汉 界</span></div>
+          <div class="srb-palace t"></div>
+          <div class="srb-palace b"></div>
+        <i class="srb-p b" style="--x:0;--y:0">车</i>
+        <i class="srb-p b" style="--x:1;--y:0">马</i>
+        <i class="srb-p b" style="--x:2;--y:0">象</i>
+        <i class="srb-p b" style="--x:3;--y:0">士</i>
+        <i class="srb-p b" style="--x:4;--y:0">将</i>
+        <i class="srb-p b" style="--x:5;--y:0">士</i>
+        <i class="srb-p b" style="--x:6;--y:0">象</i>
+        <i class="srb-p b" style="--x:7;--y:0">马</i>
+        <i class="srb-p b" style="--x:8;--y:0">车</i>
+        <i class="srb-p b" style="--x:1;--y:2">炮</i>
+        <i class="srb-p b" style="--x:7;--y:2">炮</i>
+        <i class="srb-p b" style="--x:0;--y:3">卒</i>
+        <i class="srb-p b" style="--x:2;--y:3">卒</i>
+        <i class="srb-p b" style="--x:4;--y:3">卒</i>
+        <i class="srb-p b" style="--x:6;--y:3">卒</i>
+        <i class="srb-p b" style="--x:8;--y:3">卒</i>
+        <i class="srb-p r" style="--x:0;--y:9">车</i>
+        <i class="srb-p r" style="--x:1;--y:9">马</i>
+        <i class="srb-p r" style="--x:2;--y:9">相</i>
+        <i class="srb-p r" style="--x:3;--y:9">仕</i>
+        <i class="srb-p r" style="--x:4;--y:9">帅</i>
+        <i class="srb-p r" style="--x:5;--y:9">仕</i>
+        <i class="srb-p r" style="--x:6;--y:9">相</i>
+        <i class="srb-p r" style="--x:7;--y:9">马</i>
+        <i class="srb-p r" style="--x:8;--y:9">车</i>
+        <i class="srb-p r" style="--x:1;--y:7">炮</i>
+        <i class="srb-p r" style="--x:7;--y:7">炮</i>
+        <i class="srb-p r" style="--x:0;--y:6">兵</i>
+        <i class="srb-p r" style="--x:2;--y:6">兵</i>
+        <i class="srb-p r" style="--x:4;--y:6">兵</i>
+        <i class="srb-p r" style="--x:6;--y:6">兵</i>
+        <i class="srb-p r" style="--x:8;--y:6">兵</i>
+        </div>
+        <div class="srb-cap">九 十 纵 横 · 三 十 二 子 · 各 怀 其 技</div>
+      </div>
+      <div class="start-lore">
+        <div class="lore-side han"><b>汉</b><span>一士守宫，吃子即招魂；亡子归位，越打越盛。</span></div>
+        <div class="lore-side chu"><b>楚</b><span>诸卒齐进、九宫腾挪、食己之子，过河更可落卒。</span></div>
+      </div>
+    </aside>
   </div>
 </div>
 
